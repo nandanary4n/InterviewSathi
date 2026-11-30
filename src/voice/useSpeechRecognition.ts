@@ -111,9 +111,9 @@ export function useSpeechRecognition(
     (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
-  // Universal cross-browser STT: use Sarvam MediaRecorder on all platforms (iOS, Android, Windows, macOS)
-  // whenever Sarvam STT is enabled; fall back to Web Speech API only in keyless Demo Mode.
-  const isRecorderMode = sarvamSttEnabled && hasMediaRecorder;
+  // Fast live Web Speech API on Chrome/Edge/Android; Sarvam MediaRecorder on iOS/Firefox/Safari or if Web Speech blinks
+  const isRecorderMode =
+    sarvamSttEnabled && hasMediaRecorder && (!hasWebSpeech || isIos || preferSarvamStt);
   const isSupported = hasWebSpeech || (sarvamSttEnabled && hasMediaRecorder);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -212,7 +212,11 @@ export function useSpeechRecognition(
               // Offset by 1500ms so App.tsx submits immediately after 1.8s silence + STT
               setLastSpeechTime(Date.now() - 1500);
               onSpeechDetectedRef.current?.();
+            } else {
+              setErrorMessage('Did not catch any words — tap the mic to speak again.');
             }
+          } else if (!res.ok && transcriptEpochRef.current === epochAtStop) {
+            setErrorMessage('Voice transcription unavailable — tap the mic or use "Type instead".');
           }
         } catch {
           // Graceful fallback — user can retry or use Type instead
@@ -294,6 +298,7 @@ export function useSpeechRecognition(
           source.connect(analyser);
           const data = new Uint8Array(analyser.frequencyBinCount);
           let heardVoice = false;
+          let voiceHits = 0;
           let lastVoiceAt = Date.now();
 
           silenceMonitorRef.current = setInterval(() => {
@@ -302,16 +307,20 @@ export function useSpeechRecognition(
             let sum = 0;
             for (let i = 0; i < data.length; i++) sum += data[i];
             const avg = sum / data.length;
-            if (avg > 4) {
-              if (!heardVoice) {
+            if (avg > 6) {
+              voiceHits += 1;
+              if (voiceHits >= 2 && !heardVoice) {
                 heardVoice = true;
                 onSpeechDetectedRef.current?.();
               }
               lastVoiceAt = Date.now();
-            } else if (heardVoice && Date.now() - lastVoiceAt >= 1800) {
-              shouldListenRef.current = false;
-              setIsListening(false);
-              void stopMediaRecorder(true);
+            } else {
+              voiceHits = 0;
+              if (heardVoice && Date.now() - lastVoiceAt >= 1200) {
+                shouldListenRef.current = false;
+                setIsListening(false);
+                void stopMediaRecorder(true);
+              }
             }
           }, 150);
         } catch {
