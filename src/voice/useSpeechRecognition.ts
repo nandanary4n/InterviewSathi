@@ -115,6 +115,7 @@ export function useSpeechRecognition(
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const shouldListenRef = useRef(false);
+  const transcriptEpochRef = useRef(0);
   const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const langRef = useRef<Language | null>(lang);
   const onSpeechDetectedRef = useRef(onSpeechDetected);
@@ -165,6 +166,7 @@ export function useSpeechRecognition(
     }
 
     if (transcribeOnStop && audioChunksRef.current.length > 0) {
+      const epochAtStop = transcriptEpochRef.current;
       const chunks = audioChunksRef.current;
       audioChunksRef.current = [];
       const mimeType = chunks[0]?.type || 'audio/webm';
@@ -182,7 +184,7 @@ export function useSpeechRecognition(
               lang: langRef.current ?? 'hinglish',
             }),
           });
-          if (res.ok) {
+          if (res.ok && transcriptEpochRef.current === epochAtStop) {
             const data = (await res.json()) as { transcript?: string };
             if (data.transcript?.trim()) {
               setFinalText((prev) => `${prev ? `${prev} ` : ''}${data.transcript!.trim()}`.trim());
@@ -193,7 +195,9 @@ export function useSpeechRecognition(
         } catch {
           // Graceful fallback — user can retry or use Type instead
         } finally {
-          setInterimText('');
+          if (transcriptEpochRef.current === epochAtStop) {
+            setInterimText('');
+          }
         }
       }
     } else {
@@ -224,6 +228,7 @@ export function useSpeechRecognition(
   }, [stopMediaRecorder]);
 
   const resetTranscript = useCallback(() => {
+    transcriptEpochRef.current += 1;
     setFinalText('');
     setInterimText('');
     setLastSpeechTime(null);
