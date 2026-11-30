@@ -125,6 +125,9 @@ export function useSpeechRecognition(
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const shouldListenRef = useRef(false);
+  const forceRecorderFallbackRef = useRef(false);
+  const lastStartAtRef = useRef(0);
+  const rapidEndCountRef = useRef(0);
   const transcriptEpochRef = useRef(0);
   const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const langRef = useRef<Language | null>(lang);
@@ -296,7 +299,7 @@ export function useSpeechRecognition(
             let sum = 0;
             for (let i = 0; i < data.length; i++) sum += data[i];
             const avg = sum / data.length;
-            if (avg > 10) {
+            if (avg > 4) {
               if (!heardVoice) {
                 heardVoice = true;
                 onSpeechDetectedRef.current?.();
@@ -329,8 +332,8 @@ export function useSpeechRecognition(
         return;
       }
 
-      // Use Sarvam Saaras v3 MediaRecorder when Web Speech API is unavailable, on iOS, or when preferred
-      if (isRecorderMode) {
+      // Use Sarvam Saaras v3 MediaRecorder when Web Speech API is unavailable, on iOS, when preferred, or after Web Speech blink loop
+      if (isRecorderMode || (forceRecorderFallbackRef.current && sarvamSttEnabled && hasMediaRecorder)) {
         void startSarvamRecorder();
         return;
       }
@@ -355,12 +358,14 @@ export function useSpeechRecognition(
       recognition.lang = mapRecognitionLang(targetLang);
 
       recognition.onstart = () => {
+        lastStartAtRef.current = Date.now();
         setIsListening(true);
         setPermissionDenied(false);
         setErrorMessage(null);
       };
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
+        rapidEndCountRef.current = 0;
         let nextInterim = '';
         let newlyFinal = '';
 
@@ -411,6 +416,25 @@ export function useSpeechRecognition(
         setIsListening(false);
         setInterimText('');
         if (shouldListenRef.current) {
+          const lastedMs = Date.now() - lastStartAtRef.current;
+          if (lastedMs < 1500) {
+            rapidEndCountRef.current += 1;
+          } else {
+            rapidEndCountRef.current = 0;
+          }
+
+          // Stop Blue/Orange blinking loop: auto-switch to Sarvam MediaRecorder if available
+          if (rapidEndCountRef.current >= 2) {
+            if (sarvamSttEnabled && hasMediaRecorder) {
+              forceRecorderFallbackRef.current = true;
+              void startSarvamRecorder();
+              return;
+            }
+            shouldListenRef.current = false;
+            setErrorMessage('Browser voice could not stay active. Tap the mic or use "Type instead".');
+            return;
+          }
+
           clearRestartTimer();
           restartTimerRef.current = setTimeout(() => {
             if (shouldListenRef.current) {
@@ -435,7 +459,7 @@ export function useSpeechRecognition(
         }
       }
     },
-    [isRecorderMode, isSupported, startSarvamRecorder]
+    [hasMediaRecorder, isRecorderMode, isSupported, sarvamSttEnabled, startSarvamRecorder]
   );
 
   const startListening = useCallback(
