@@ -47,7 +47,7 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
 }
 
 function normalizeApiKey(raw: string | undefined, placeholders: string[]): string {
-  const trimmed = (raw ?? '').trim();
+  const trimmed = (raw ?? '').trim().replace(/^['"]+|['"]+$/g, '').trim();
   if (!trimmed || placeholders.includes(trimmed)) {
     return '';
   }

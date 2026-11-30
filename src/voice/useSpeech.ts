@@ -31,6 +31,7 @@ export interface UseSpeechResult {
   ) => Promise<void>;
   speakSequence: (segments: SpeechSegment[]) => Promise<void>;
   cancel: () => void;
+  unlockAudio: () => void;
 }
 
 interface ManifestEntry {
@@ -49,6 +50,8 @@ interface AudioManifest {
 }
 
 const SENTENCE_GAP_MS = 200;
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 const FEMALE_VOICE_HINTS = [
   'neerja',
@@ -179,6 +182,8 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
   const gapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const persistentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUnlockedRef = useRef(false);
   const audioUrlRef = useRef<string | null>(null);
   const fetchAbortRef = useRef<AbortController | null>(null);
   const sarvamEnabledRef = useRef(sarvamEnabled);
@@ -334,6 +339,30 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
     []
   );
 
+  const unlockAudio = useCallback(() => {
+    if (typeof window === 'undefined' || audioUnlockedRef.current) return;
+    try {
+      if (!persistentAudioRef.current) {
+        persistentAudioRef.current = new Audio();
+      }
+      const audio = persistentAudioRef.current;
+      audio.src = SILENT_WAV_DATA_URI;
+      audio.muted = true;
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          audio.pause();
+          audio.muted = false;
+          audioUnlockedRef.current = true;
+        }).catch(() => {
+          audio.muted = false;
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const playAudioSource = useCallback(
     (
       src: string,
@@ -349,7 +378,14 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
           return;
         }
 
-        const audio = new Audio(src);
+        if (!persistentAudioRef.current) {
+          persistentAudioRef.current = new Audio();
+        }
+        const audio = persistentAudioRef.current;
+        audio.onended = null;
+        audio.onerror = null;
+        audio.muted = false;
+        audio.src = src;
         audioRef.current = audio;
         if (revokeOnEnd) {
           audioUrlRef.current = src;
@@ -796,5 +832,6 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
     speak,
     speakSequence,
     cancel,
+    unlockAudio,
   };
 }

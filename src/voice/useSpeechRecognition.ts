@@ -56,6 +56,7 @@ export interface UseSpeechRecognitionResult {
   isListening: boolean;
   lastSpeechTime: number | null;
   isSupported: boolean;
+  isRecorderMode: boolean;
   permissionDenied: boolean;
   errorMessage: string | null;
   startListening: (overrideLang?: Language) => void;
@@ -105,6 +106,7 @@ export function useSpeechRecognition(
     typeof window.MediaRecorder === 'function';
 
   // Supported if Web Speech API exists OR Sarvam Saaras v3 STT can record via MediaRecorder
+  const isRecorderMode = sarvamSttEnabled && hasMediaRecorder && (!hasWebSpeech || preferSarvamStt);
   const isSupported = hasWebSpeech || (sarvamSttEnabled && hasMediaRecorder);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -208,9 +210,9 @@ export function useSpeechRecognition(
         rec.onend = null;
         rec.onerror = null;
         rec.onresult = null;
-        rec.stop();
+        rec.abort();
       } catch {
-        // Ignore stop race conditions
+        // Ignore abort race conditions
       }
     }
     if (mediaRecorderRef.current) {
@@ -354,7 +356,15 @@ export function useSpeechRecognition(
       try {
         recognition.start();
       } catch {
-        // Already started or blocked
+        // Retry once after 250ms in case previous SpeechRecognition session is still tearing down
+        if (shouldListenRef.current) {
+          clearRestartTimer();
+          restartTimerRef.current = setTimeout(() => {
+            if (shouldListenRef.current) {
+              startInternal(langRef.current);
+            }
+          }, 250);
+        }
       }
     },
     [hasMediaRecorder, hasWebSpeech, isSupported, preferSarvamStt, sarvamSttEnabled, startSarvamRecorder]
@@ -363,6 +373,9 @@ export function useSpeechRecognition(
   const startListening = useCallback(
     (overrideLang?: Language) => {
       if (!isSupported) return;
+      if (overrideLang) {
+        langRef.current = overrideLang;
+      }
       shouldListenRef.current = true;
       setPermissionDenied(false);
       startInternal(overrideLang ?? langRef.current);
@@ -388,6 +401,7 @@ export function useSpeechRecognition(
     isListening,
     lastSpeechTime,
     isSupported,
+    isRecorderMode,
     permissionDenied,
     errorMessage,
     startListening,

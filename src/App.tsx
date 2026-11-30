@@ -965,6 +965,7 @@ export default function App() {
   // =====================================================
 
   const startSetupFlow = useCallback(async () => {
+    speech.unlockAudio();
     setTranscript([]);
     setSession(null);
     setReport(null);
@@ -990,6 +991,7 @@ export default function App() {
   }, [startSetupFlow]);
 
   const handleMicOrbClick = useCallback(() => {
+    speech.unlockAudio();
     if (speech.isSpeaking) {
       // Immediate barge-in
       speech.cancel();
@@ -1044,6 +1046,10 @@ export default function App() {
 
   const handleDoneButton = useCallback(
     (overrideText?: string) => {
+      if (!overrideText && recognition.isRecorderMode && recognition.isListening) {
+        recognition.stopListening();
+        return;
+      }
       const text = (overrideText ?? `${recognition.finalText} ${recognition.interimText}`).trim();
       if (!text) {
         addToast('Speak your answer first, or tap Skip / Type instead.', 'info');
@@ -1166,6 +1172,7 @@ export default function App() {
           userInterimText={recognition.interimText}
           activeHints={activeHints}
           isSpeechSupported={recognition.isSupported}
+          isRecorderMode={recognition.isRecorderMode}
           permissionDenied={recognition.permissionDenied}
           speechError={recognition.errorMessage}
           captionsEnabled={settings.captionsEnabled}

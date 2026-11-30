@@ -25,6 +25,7 @@ interface InterviewScreenProps {
   userInterimText: string;
   activeHints: LiveCoachCard[];
   isSpeechSupported: boolean;
+  isRecorderMode?: boolean;
   permissionDenied: boolean;
   speechError: string | null;
   captionsEnabled: boolean;
@@ -49,6 +50,7 @@ export const InterviewScreen: React.FC<InterviewScreenProps> = ({
   userInterimText,
   activeHints,
   isSpeechSupported,
+  isRecorderMode,
   permissionDenied,
   speechError,
   captionsEnabled,
@@ -85,7 +87,9 @@ export const InterviewScreen: React.FC<InterviewScreenProps> = ({
     : isSaathiSpeaking
       ? 'Saathi is speaking · Tap orb to barge in'
         : isListening
-          ? 'Listening… speak naturally (auto-sends after a brief pause)'
+          ? isRecorderMode
+            ? 'Recording… tap Mic Orb or Done when finished'
+            : 'Listening… speak naturally (auto-sends after a brief pause)'
           : 'Tap the mic orb to answer';
 
   const handleTypedSubmit = (e: React.FormEvent) => {
