@@ -966,7 +966,9 @@ export default function App() {
 
   const startSetupFlow = useCallback(async () => {
     speech.unlockAudio();
-    recognition.warmUpMic();
+    if (recognition.isRecorderMode) {
+      recognition.warmUpMic();
+    }
     setTranscript([]);
     setSession(null);
     setReport(null);

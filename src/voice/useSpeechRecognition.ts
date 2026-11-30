@@ -106,13 +106,23 @@ export function useSpeechRecognition(
     typeof navigator.mediaDevices?.getUserMedia === 'function' &&
     typeof window.MediaRecorder === 'function';
 
+  const isIos =
+    typeof navigator !== 'undefined' &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
   // Supported if Web Speech API exists OR Sarvam Saaras v3 STT can record via MediaRecorder
-  const isRecorderMode = sarvamSttEnabled && hasMediaRecorder && (!hasWebSpeech || preferSarvamStt);
+  // On iOS, webkitSpeechRecognition is unreliable with audio playback, so prefer Sarvam MediaRecorder when available
+  const isRecorderMode =
+    sarvamSttEnabled && hasMediaRecorder && (!hasWebSpeech || isIos || preferSarvamStt);
   const isSupported = hasWebSpeech || (sarvamSttEnabled && hasMediaRecorder);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const recorderMimeRef = useRef<string>(isIos ? 'audio/mp4' : 'audio/webm');
+  const silenceMonitorRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const shouldListenRef = useRef(false);
   const transcriptEpochRef = useRef(0);
@@ -146,6 +156,15 @@ export function useSpeechRecognition(
   };
 
   const stopMediaRecorder = useCallback(async (transcribeOnStop: boolean) => {
+    if (silenceMonitorRef.current) {
+      clearInterval(silenceMonitorRef.current);
+      silenceMonitorRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+
     const recorder = mediaRecorderRef.current;
     mediaRecorderRef.current = null;
 
@@ -169,7 +188,7 @@ export function useSpeechRecognition(
       const epochAtStop = transcriptEpochRef.current;
       const chunks = audioChunksRef.current;
       audioChunksRef.current = [];
-      const mimeType = chunks[0]?.type || 'audio/webm';
+      const mimeType = chunks[0]?.type || recorderMimeRef.current || 'audio/webm';
       const blob = new Blob(chunks, { type: mimeType });
       if (blob.size > 400) {
         try {
@@ -241,18 +260,58 @@ export function useSpeechRecognition(
       mediaStreamRef.current = stream;
       audioChunksRef.current = [];
       const recorder = new MediaRecorder(stream);
+      if (recorder.mimeType) {
+        recorderMimeRef.current = recorder.mimeType;
+      }
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) {
           audioChunksRef.current.push(ev.data);
-          setLastSpeechTime(Date.now());
-          onSpeechDetectedRef.current?.();
         }
       };
       mediaRecorderRef.current = recorder;
-      recorder.start(1000);
+      recorder.start(500);
       setIsListening(true);
       setPermissionDenied(false);
       setErrorMessage(null);
+
+      // Auto-stop after 1.8s of silence once the user has spoken (works on iOS, Safari, Firefox)
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        try {
+          const ctx = new AudioCtx();
+          audioCtxRef.current = ctx;
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 512;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          let heardVoice = false;
+          let lastVoiceAt = Date.now();
+
+          silenceMonitorRef.current = setInterval(() => {
+            if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== 'recording') return;
+            analyser.getByteFrequencyData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) sum += data[i];
+            const avg = sum / data.length;
+            if (avg > 10) {
+              if (!heardVoice) {
+                heardVoice = true;
+                onSpeechDetectedRef.current?.();
+              }
+              lastVoiceAt = Date.now();
+            } else if (heardVoice && Date.now() - lastVoiceAt >= 1800) {
+              shouldListenRef.current = false;
+              setIsListening(false);
+              void stopMediaRecorder(true);
+            }
+          }, 150);
+        } catch {
+          // If AudioContext fails, user can still tap Mic Orb or Done to stop & transcribe
+        }
+      }
     } catch {
       shouldListenRef.current = false;
       setPermissionDenied(true);
@@ -261,7 +320,7 @@ export function useSpeechRecognition(
         'Microphone access was blocked. Allow microphone permission to speak, or tap "Type instead".'
       );
     }
-  }, [hasMediaRecorder]);
+  }, [hasMediaRecorder, stopMediaRecorder]);
 
   const startInternal = useCallback(
     (targetLang: Language | null) => {
@@ -270,8 +329,8 @@ export function useSpeechRecognition(
         return;
       }
 
-      // Use Sarvam Saaras v3 MediaRecorder when Web Speech API is unavailable OR user explicitly prefers Saaras v3
-      if (sarvamSttEnabled && hasMediaRecorder && (!hasWebSpeech || preferSarvamStt)) {
+      // Use Sarvam Saaras v3 MediaRecorder when Web Speech API is unavailable, on iOS, or when preferred
+      if (isRecorderMode) {
         void startSarvamRecorder();
         return;
       }
@@ -376,7 +435,7 @@ export function useSpeechRecognition(
         }
       }
     },
-    [hasMediaRecorder, hasWebSpeech, isSupported, preferSarvamStt, sarvamSttEnabled, startSarvamRecorder]
+    [isRecorderMode, isSupported, startSarvamRecorder]
   );
 
   const startListening = useCallback(
