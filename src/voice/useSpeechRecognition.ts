@@ -111,10 +111,9 @@ export function useSpeechRecognition(
     (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
-  // Supported if Web Speech API exists OR Sarvam Saaras v3 STT can record via MediaRecorder
-  // On iOS, webkitSpeechRecognition is unreliable with audio playback, so prefer Sarvam MediaRecorder when available
-  const isRecorderMode =
-    sarvamSttEnabled && hasMediaRecorder && (!hasWebSpeech || isIos || preferSarvamStt);
+  // Universal cross-browser STT: use Sarvam MediaRecorder on all platforms (iOS, Android, Windows, macOS)
+  // whenever Sarvam STT is enabled; fall back to Web Speech API only in keyless Demo Mode.
+  const isRecorderMode = sarvamSttEnabled && hasMediaRecorder;
   const isSupported = hasWebSpeech || (sarvamSttEnabled && hasMediaRecorder);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
@@ -210,7 +209,8 @@ export function useSpeechRecognition(
             const data = (await res.json()) as { transcript?: string };
             if (data.transcript?.trim()) {
               setFinalText((prev) => `${prev ? `${prev} ` : ''}${data.transcript!.trim()}`.trim());
-              setLastSpeechTime(Date.now());
+              // Offset by 1500ms so App.tsx submits immediately after 1.8s silence + STT
+              setLastSpeechTime(Date.now() - 1500);
               onSpeechDetectedRef.current?.();
             }
           }
@@ -284,6 +284,9 @@ export function useSpeechRecognition(
       if (AudioCtx) {
         try {
           const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') {
+            void ctx.resume().catch(() => {});
+          }
           audioCtxRef.current = ctx;
           const source = ctx.createMediaStreamSource(stream);
           const analyser = ctx.createAnalyser();
