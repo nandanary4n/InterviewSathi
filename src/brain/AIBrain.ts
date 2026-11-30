@@ -132,7 +132,7 @@ export class AIBrain implements InterviewBrain {
       return { ...fallback, usedFallback: true };
     }
 
-    const ack = res.data.ack?.trim() || 'Got it, thank you.';
+    const ack = res.data.ack?.trim() || 'That was a helpful answer.';
     const followUp =
       !session.followUpsUsedForCurrent && res.data.followUp?.trim()
         ? res.data.followUp.trim()

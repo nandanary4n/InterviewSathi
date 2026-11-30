@@ -2,6 +2,1141 @@
   "version": 1,
   "model": "bulbul:v3",
   "speaker": "priya",
-  "generatedAt": null,
-  "entries": {}
+  "generatedAt": "2026-11-30T09:16:08.017Z",
+  "entries": {
+    "en:greeting": {
+      "id": "greeting",
+      "lang": "en",
+      "text": "Hello, I am Interview Saathi, your practice partner. Okay, would you like to talk in English, Hindi, or Hinglish?",
+      "cleanedText": "hello, i am interview saathi, your practice partner. okay, would you like to talk in english, hindi, or hinglish?",
+      "file": "/audio/en/greeting.wav"
+    },
+    "hinglish:greeting": {
+      "id": "greeting",
+      "lang": "hinglish",
+      "text": "Namaste, main Interview Saathi hoon, aapki practice partner. Chaliye, aap English, Hindi ya Hinglish mein baat karna chahenge?",
+      "cleanedText": "namaste, main interview saathi hoon, aapki practice partner. chaliye, aap english, hindi ya hinglish mein baat karna chahenge?",
+      "file": "/audio/hinglish/greeting.wav"
+    },
+    "hi:greeting": {
+      "id": "greeting",
+      "lang": "hi",
+      "text": "नमस्ते, मैं इंटरव्यू साथी हूँ, आपकी प्रैक्टिस पार्टनर। चलिए, आप इंग्लिश, हिंदी या हिंग्लिश में बात करना चाहेंगे?",
+      "cleanedText": "नमस्ते, मैं इंटरव्यू साथी हूँ, आपकी प्रैक्टिस पार्टनर। चलिए, आप इंग्लिश, हिंदी या हिंग्लिश में बात करना चाहेंगे?",
+      "file": "/audio/hi/greeting.wav"
+    },
+    "en:process_explain": {
+      "id": "process_explain",
+      "lang": "en",
+      "text": "Right, first I will ask two quick things about you. Then we will do five easy mock questions with quiet tips if you pause.",
+      "cleanedText": "right, first i will ask two quick things about you. then we will do five easy mock questions with quiet tips if you pause.",
+      "file": "/audio/en/process_explain.wav"
+    },
+    "hinglish:process_explain": {
+      "id": "process_explain",
+      "lang": "hinglish",
+      "text": "Achha, pehle main aapke baare mein do chhoti baatein poochungi. Phir hum paanch sawaalon ka aasaan mock interview karenge, aur atakne par hint bhi milega.",
+      "cleanedText": "achha, pehle main aapke baare mein do chhoti baatein poochungi. phir hum paanch sawaalon ka aasaan mock interview karenge, aur atakne par hint bhi milega.",
+      "file": "/audio/hinglish/process_explain.wav"
+    },
+    "hi:process_explain": {
+      "id": "process_explain",
+      "lang": "hi",
+      "text": "अच्छा, पहले मैं आपके बारे में दो छोटी बातें पूछूंगी। फिर हम पांच सवालों का आसान मॉक इंटरव्यू करेंगे, और अटकने पर सुझाव भी मिलेगा।",
+      "cleanedText": "अच्छा, पहले मैं आपके बारे में दो छोटी बातें पूछूंगी। फिर हम पांच सवालों का आसान मॉक इंटरव्यू करेंगे, और अटकने पर सुझाव भी मिलेगा।",
+      "file": "/audio/hi/process_explain.wav"
+    },
+    "en:process_explain_unclear": {
+      "id": "process_explain_unclear",
+      "lang": "en",
+      "text": "Okay, let us chat in Hinglish then. First two quick things about you, and then five friendly mock questions.",
+      "cleanedText": "okay, let us chat in hinglish then. first two quick things about you, and then five friendly mock questions.",
+      "file": "/audio/en/process_explain_unclear.wav"
+    },
+    "hinglish:process_explain_unclear": {
+      "id": "process_explain_unclear",
+      "lang": "hinglish",
+      "text": "Achha, koi baat nahi, chaliye Hinglish mein baat karte hain. Pehle do chhoti baatein, phir paanch sawaalon ka aasaan mock interview hoga.",
+      "cleanedText": "achha, koi baat nahi, chaliye hinglish mein baat karte hain. pehle do chhoti baatein, phir paanch sawaalon ka aasaan mock interview hoga.",
+      "file": "/audio/hinglish/process_explain_unclear.wav"
+    },
+    "hi:process_explain_unclear": {
+      "id": "process_explain_unclear",
+      "lang": "hi",
+      "text": "अच्छा, कोई बात नहीं, चलिए हिंग्लिश में बात करते हैं। पहले दो छोटी बातें, और फिर पांच सवालों का आसान मॉक इंटरव्यू होगा।",
+      "cleanedText": "अच्छा, कोई बात नहीं, चलिए हिंग्लिश में बात करते हैं। पहले दो छोटी बातें, और फिर पांच सवालों का आसान मॉक इंटरव्यू होगा।",
+      "file": "/audio/hi/process_explain_unclear.wav"
+    },
+    "en:ask_name": {
+      "id": "ask_name",
+      "lang": "en",
+      "text": "Okay, what is your good name?",
+      "cleanedText": "okay, what is your good name?",
+      "file": "/audio/en/ask_name.wav"
+    },
+    "hinglish:ask_name": {
+      "id": "ask_name",
+      "lang": "hinglish",
+      "text": "Toh bataiye, aapka naam kya hai?",
+      "cleanedText": "toh bataiye, aapka naam kya hai?",
+      "file": "/audio/hinglish/ask_name.wav"
+    },
+    "hi:ask_name": {
+      "id": "ask_name",
+      "lang": "hi",
+      "text": "तो बताइए, आपका नाम क्या है?",
+      "cleanedText": "तो बताइए, आपका नाम क्या है?",
+      "file": "/audio/hi/ask_name.wav"
+    },
+    "en:ask_role": {
+      "id": "ask_role",
+      "lang": "en",
+      "text": "Nice to meet you. Which job role are you preparing for, and are you a fresher or experienced?",
+      "cleanedText": "nice to meet you. which job role are you preparing for, and are you a fresher or experienced?",
+      "file": "/audio/en/ask_role.wav"
+    },
+    "hinglish:ask_role": {
+      "id": "ask_role",
+      "lang": "hinglish",
+      "text": "Achha, aapse milkar bahut khushi hui. Aap kis job role ke liye practice karna chahte hain, aur kya aap fresher hain ya experienced?",
+      "cleanedText": "achha, aapse milkar bahut khushi hui. aap kis job role ke liye practice karna chahte hain, aur kya aap fresher hain ya experienced?",
+      "file": "/audio/hinglish/ask_role.wav"
+    },
+    "hi:ask_role": {
+      "id": "ask_role",
+      "lang": "hi",
+      "text": "अच्छा, आपसे मिलकर बहुत खुशी हुई। आप किस नौकरी के लिए प्रैक्टिस करना चाहते हैं, और क्या आप फ्रेशर हैं या अनुभवी?",
+      "cleanedText": "अच्छा, आपसे मिलकर बहुत खुशी हुई। आप किस नौकरी के लिए प्रैक्टिस करना चाहते हैं, और क्या आप फ्रेशर हैं या अनुभवी?",
+      "file": "/audio/hi/ask_role.wav"
+    },
+    "en:track_clarify": {
+      "id": "track_clarify",
+      "lang": "en",
+      "text": "Right, just to be sure, is this a technical role or a non technical role?",
+      "cleanedText": "right, just to be sure, is this a technical role or a non technical role?",
+      "file": "/audio/en/track_clarify.wav"
+    },
+    "hinglish:track_clarify": {
+      "id": "track_clarify",
+      "lang": "hinglish",
+      "text": "Achha, bas confirm kar loon, yeh technical role hai ya non technical?",
+      "cleanedText": "achha, bas confirm kar loon, yeh technical role hai ya non technical?",
+      "file": "/audio/hinglish/track_clarify.wav"
+    },
+    "hi:track_clarify": {
+      "id": "track_clarify",
+      "lang": "hi",
+      "text": "अच्छा, बस पक्का कर लूँ, यह टेक्निकल रोल है या नॉन टेक्निकल?",
+      "cleanedText": "अच्छा, बस पक्का कर लूँ, यह टेक्निकल रोल है या नॉन टेक्निकल?",
+      "file": "/audio/hi/track_clarify.wav"
+    },
+    "en:confirm_setup": {
+      "id": "confirm_setup",
+      "lang": "en",
+      "text": "Okay, your setup looks ready on screen. Shall we start the interview now?",
+      "cleanedText": "okay, your setup looks ready on screen. shall we start the interview now?",
+      "file": "/audio/en/confirm_setup.wav"
+    },
+    "hinglish:confirm_setup": {
+      "id": "confirm_setup",
+      "lang": "hinglish",
+      "text": "Chaliye, screen par aapki details set ho gayi hain. Toh interview shuru karein?",
+      "cleanedText": "chaliye, screen par aapki details set ho gayi hain. toh interview shuru karein?",
+      "file": "/audio/hinglish/confirm_setup.wav"
+    },
+    "hi:confirm_setup": {
+      "id": "confirm_setup",
+      "lang": "hi",
+      "text": "चलिए, स्क्रीन पर आपकी जानकारी सेट हो गई है। तो इंटरव्यू शुरू करें?",
+      "cleanedText": "चलिए, स्क्रीन पर आपकी जानकारी सेट हो गई है। तो इंटरव्यू शुरू करें?",
+      "file": "/audio/hi/confirm_setup.wav"
+    },
+    "en:ask_what_to_change": {
+      "id": "ask_what_to_change",
+      "lang": "en",
+      "text": "No problem at all. Just tap any detail on screen to edit it, or tell me what to change.",
+      "cleanedText": "no problem at all. just tap any detail on screen to edit it, or tell me what to change.",
+      "file": "/audio/en/ask_what_to_change.wav"
+    },
+    "hinglish:ask_what_to_change": {
+      "id": "ask_what_to_change",
+      "lang": "hinglish",
+      "text": "Achha, koi baat nahi. Screen par kisi bhi detail ko tap karke badal lijiye, ya mujhe bata dijiye.",
+      "cleanedText": "achha, koi baat nahi. screen par kisi bhi detail ko tap karke badal lijiye, ya mujhe bata dijiye.",
+      "file": "/audio/hinglish/ask_what_to_change.wav"
+    },
+    "hi:ask_what_to_change": {
+      "id": "ask_what_to_change",
+      "lang": "hi",
+      "text": "अच्छा, कोई बात नहीं। स्क्रीन पर किसी भी जानकारी को टैप करके बदल लें, या मुझे बता दें।",
+      "cleanedText": "अच्छा, कोई बात नहीं। स्क्रीन पर किसी भी जानकारी को टैप करके बदल लें, या मुझे बता दें।",
+      "file": "/audio/hi/ask_what_to_change.wav"
+    },
+    "en:interview_start": {
+      "id": "interview_start",
+      "lang": "en",
+      "text": "Alright, take a deep breath and relax. Let us begin with your first question.",
+      "cleanedText": "alright, take a deep breath and relax. let us begin with your first question.",
+      "file": "/audio/en/interview_start.wav"
+    },
+    "hinglish:interview_start": {
+      "id": "interview_start",
+      "lang": "hinglish",
+      "text": "Chaliye, aaram se boliye aur bilkul tension mat lijiye. Pehle sawaal se shuru karte hain.",
+      "cleanedText": "chaliye, aaram se boliye aur bilkul tension mat lijiye. pehle sawaal se shuru karte hain.",
+      "file": "/audio/hinglish/interview_start.wav"
+    },
+    "hi:interview_start": {
+      "id": "interview_start",
+      "lang": "hi",
+      "text": "चलिए, आराम से बोलिए और बिल्कुल चिंता मत कीजिए। पहले सवाल से शुरू करते हैं।",
+      "cleanedText": "चलिए, आराम से बोलिए और बिल्कुल चिंता मत कीजिए। पहले सवाल से शुरू करते हैं।",
+      "file": "/audio/hi/interview_start.wav"
+    },
+    "en:ack_1": {
+      "id": "ack_1",
+      "lang": "en",
+      "text": "I like how clearly you put that.",
+      "cleanedText": "i like how clearly you put that.",
+      "file": "/audio/en/ack_1.wav"
+    },
+    "hinglish:ack_1": {
+      "id": "ack_1",
+      "lang": "hinglish",
+      "text": "Wah, aapne yeh baat kaafi clear rakhi.",
+      "cleanedText": "wah, aapne yeh baat kaafi clear rakhi.",
+      "file": "/audio/hinglish/ack_1.wav"
+    },
+    "hi:ack_1": {
+      "id": "ack_1",
+      "lang": "hi",
+      "text": "वाह, आपने यह बात काफी साफ तरीके से रखी।",
+      "cleanedText": "वाह, आपने यह बात काफी साफ तरीके से रखी।",
+      "file": "/audio/hi/ack_1.wav"
+    },
+    "en:ack_2": {
+      "id": "ack_2",
+      "lang": "en",
+      "text": "That is a really thoughtful way to look at it.",
+      "cleanedText": "that is a really thoughtful way to look at it.",
+      "file": "/audio/en/ack_2.wav"
+    },
+    "hinglish:ack_2": {
+      "id": "ack_2",
+      "lang": "hinglish",
+      "text": "Achha laga sunke, aapne kaafi soch kar bataya.",
+      "cleanedText": "achha laga sunke, aapne kaafi soch kar bataya.",
+      "file": "/audio/hinglish/ack_2.wav"
+    },
+    "hi:ack_2": {
+      "id": "ack_2",
+      "lang": "hi",
+      "text": "अच्छा लगा सुनकर, आपने काफी सोच कर बताया।",
+      "cleanedText": "अच्छा लगा सुनकर, आपने काफी सोच कर बताया।",
+      "file": "/audio/hi/ack_2.wav"
+    },
+    "en:ack_3": {
+      "id": "ack_3",
+      "lang": "en",
+      "text": "Nice, I can picture how you handled that.",
+      "cleanedText": "nice, i can picture how you handled that.",
+      "file": "/audio/en/ack_3.wav"
+    },
+    "hinglish:ack_3": {
+      "id": "ack_3",
+      "lang": "hinglish",
+      "text": "Bahut badhiya, aapki approach kaafi practical lagi.",
+      "cleanedText": "bahut badhiya, aapki approach kaafi practical lagi.",
+      "file": "/audio/hinglish/ack_3.wav"
+    },
+    "hi:ack_3": {
+      "id": "ack_3",
+      "lang": "hi",
+      "text": "बहुत बढ़िया, आपका तरीका काफी व्यावहारिक लगा।",
+      "cleanedText": "बहुत बढ़िया, आपका तरीका काफी व्यावहारिक लगा।",
+      "file": "/audio/hi/ack_3.wav"
+    },
+    "en:ack_4": {
+      "id": "ack_4",
+      "lang": "en",
+      "text": "Appreciate how honest and calm you sounded there.",
+      "cleanedText": "appreciate how honest and calm you sounded there.",
+      "file": "/audio/en/ack_4.wav"
+    },
+    "hinglish:ack_4": {
+      "id": "ack_4",
+      "lang": "hinglish",
+      "text": "Chaliye, aapne bilkul shaanti aur confidence se bataya.",
+      "cleanedText": "chaliye, aapne bilkul shaanti aur confidence se bataya.",
+      "file": "/audio/hinglish/ack_4.wav"
+    },
+    "hi:ack_4": {
+      "id": "ack_4",
+      "lang": "hi",
+      "text": "चलिए, आपने बिल्कुल शांति और आत्मविश्वास से बताया।",
+      "cleanedText": "चलिए, आपने बिल्कुल शांति और आत्मविश्वास से बताया।",
+      "file": "/audio/hi/ack_4.wav"
+    },
+    "en:ack_5": {
+      "id": "ack_5",
+      "lang": "en",
+      "text": "That example really brings your experience to life.",
+      "cleanedText": "that example really brings your experience to life.",
+      "file": "/audio/en/ack_5.wav"
+    },
+    "hinglish:ack_5": {
+      "id": "ack_5",
+      "lang": "hinglish",
+      "text": "Sahi hai, is example se aapka kaam achhe se samajh aaya.",
+      "cleanedText": "sahi hai, is example se aapka kaam achhe se samajh aaya.",
+      "file": "/audio/hinglish/ack_5.wav"
+    },
+    "hi:ack_5": {
+      "id": "ack_5",
+      "lang": "hi",
+      "text": "सही है, इस उदाहरण से आपका काम अच्छे से समझ आया।",
+      "cleanedText": "सही है, इस उदाहरण से आपका काम अच्छे से समझ आया।",
+      "file": "/audio/hi/ack_5.wav"
+    },
+    "en:ack_6": {
+      "id": "ack_6",
+      "lang": "en",
+      "text": "Lovely, you kept that simple and to the point.",
+      "cleanedText": "lovely, you kept that simple and to the point.",
+      "file": "/audio/en/ack_6.wav"
+    },
+    "hinglish:ack_6": {
+      "id": "ack_6",
+      "lang": "hinglish",
+      "text": "Badhiya, aapne seedhe aur aasaan shabdon mein bataya.",
+      "cleanedText": "badhiya, aapne seedhe aur aasaan shabdon mein bataya.",
+      "file": "/audio/hinglish/ack_6.wav"
+    },
+    "hi:ack_6": {
+      "id": "ack_6",
+      "lang": "hi",
+      "text": "बढ़िया, आपने सीधे और आसान शब्दों में बताया।",
+      "cleanedText": "बढ़िया, आपने सीधे और आसान शब्दों में बताया।",
+      "file": "/audio/hi/ack_6.wav"
+    },
+    "en:ack_7": {
+      "id": "ack_7",
+      "lang": "en",
+      "text": "Interesting point, I can see you learned a lot from that.",
+      "cleanedText": "interesting point, i can see you learned a lot from that.",
+      "file": "/audio/en/ack_7.wav"
+    },
+    "hinglish:ack_7": {
+      "id": "ack_7",
+      "lang": "hinglish",
+      "text": "Achha point hai, lagta hai aapne isse kaafi kuch seekha.",
+      "cleanedText": "achha point hai, lagta hai aapne isse kaafi kuch seekha.",
+      "file": "/audio/hinglish/ack_7.wav"
+    },
+    "hi:ack_7": {
+      "id": "ack_7",
+      "lang": "hi",
+      "text": "अच्छा पॉइंट है, लगता है आपने इससे काफी कुछ सीखा।",
+      "cleanedText": "अच्छा पॉइंट है, लगता है आपने इससे काफी कुछ सीखा।",
+      "file": "/audio/hi/ack_7.wav"
+    },
+    "en:ack_8": {
+      "id": "ack_8",
+      "lang": "en",
+      "text": "You explained that smoothly, no rush at all.",
+      "cleanedText": "you explained that smoothly, no rush at all.",
+      "file": "/audio/en/ack_8.wav"
+    },
+    "hinglish:ack_8": {
+      "id": "ack_8",
+      "lang": "hinglish",
+      "text": "Aaram se bahut achha samjhaya aapne, aise hi chalte rahiye.",
+      "cleanedText": "aaram se bahut achha samjhaya aapne, aise hi chalte rahiye.",
+      "file": "/audio/hinglish/ack_8.wav"
+    },
+    "hi:ack_8": {
+      "id": "ack_8",
+      "lang": "hi",
+      "text": "आराम से बहुत अच्छा समझाया आपने, ऐसे ही चलते रहिए।",
+      "cleanedText": "आराम से बहुत अच्छा समझाया आपने, ऐसे ही चलते रहिए।",
+      "file": "/audio/hi/ack_8.wav"
+    },
+    "en:encourage_dont_know": {
+      "id": "encourage_dont_know",
+      "lang": "en",
+      "text": "Okay, that is completely fine. In a real interview, calmly share what you know and show you are eager to learn.",
+      "cleanedText": "okay, that is completely fine. in a real interview, calmly share what you know and show you are eager to learn.",
+      "file": "/audio/en/encourage_dont_know.wav"
+    },
+    "hinglish:encourage_dont_know": {
+      "id": "encourage_dont_know",
+      "lang": "hinglish",
+      "text": "Achha, koi baat nahi, bilkul chinta mat kijiye. Real interview mein jo pata ho woh aaram se bataiye aur seekhne ka josh dikhaiye.",
+      "cleanedText": "achha, koi baat nahi, bilkul chinta mat kijiye. real interview mein jo pata ho woh aaram se bataiye aur seekhne ka josh dikhaiye.",
+      "file": "/audio/hinglish/encourage_dont_know.wav"
+    },
+    "hi:encourage_dont_know": {
+      "id": "encourage_dont_know",
+      "lang": "hi",
+      "text": "अच्छा, कोई बात नहीं, बिल्कुल चिंता मत कीजिए। असली इंटरव्यू में जो पता हो वह आराम से बताएं और सीखने की इच्छा दिखाएं।",
+      "cleanedText": "अच्छा, कोई बात नहीं, बिल्कुल चिंता मत कीजिए। असली इंटरव्यू में जो पता हो वह आराम से बताएं और सीखने की इच्छा दिखाएं।",
+      "file": "/audio/hi/encourage_dont_know.wav"
+    },
+    "en:skip_ack": {
+      "id": "skip_ack",
+      "lang": "en",
+      "text": "No worries at all. Let us move on to the next question.",
+      "cleanedText": "no worries at all. let us move on to the next question.",
+      "file": "/audio/en/skip_ack.wav"
+    },
+    "hinglish:skip_ack": {
+      "id": "skip_ack",
+      "lang": "hinglish",
+      "text": "Koi baat nahi. Chaliye agle sawaal par chalte hain.",
+      "cleanedText": "koi baat nahi. chaliye agle sawaal par chalte hain.",
+      "file": "/audio/hinglish/skip_ack.wav"
+    },
+    "hi:skip_ack": {
+      "id": "skip_ack",
+      "lang": "hi",
+      "text": "कोई बात नहीं। चलिए अगले सवाल पर चलते हैं।",
+      "cleanedText": "कोई बात नहीं। चलिए अगले सवाल पर चलते हैं।",
+      "file": "/audio/hi/skip_ack.wav"
+    },
+    "en:followup_elaborate": {
+      "id": "followup_elaborate",
+      "lang": "en",
+      "text": "Right, could you explain that a little more with a quick example?",
+      "cleanedText": "right, could you explain that a little more with a quick example?",
+      "file": "/audio/en/followup_elaborate.wav"
+    },
+    "hinglish:followup_elaborate": {
+      "id": "followup_elaborate",
+      "lang": "hinglish",
+      "text": "Achha, kya aap iske baare mein thoda aur bata sakte hain ek chhote example ke saath?",
+      "cleanedText": "achha, kya aap iske baare mein thoda aur bata sakte hain ek chhote example ke saath?",
+      "file": "/audio/hinglish/followup_elaborate.wav"
+    },
+    "hi:followup_elaborate": {
+      "id": "followup_elaborate",
+      "lang": "hi",
+      "text": "अच्छा, क्या आप इसके बारे में थोड़ा और बता सकते हैं एक छोटे उदाहरण के साथ?",
+      "cleanedText": "अच्छा, क्या आप इसके बारे में थोड़ा और बता सकते हैं एक छोटे उदाहरण के साथ?",
+      "file": "/audio/hi/followup_elaborate.wav"
+    },
+    "en:followup_challenge": {
+      "id": "followup_challenge",
+      "lang": "en",
+      "text": "Okay, what was the biggest challenge there, and how did you handle it?",
+      "cleanedText": "okay, what was the biggest challenge there, and how did you handle it?",
+      "file": "/audio/en/followup_challenge.wav"
+    },
+    "hinglish:followup_challenge": {
+      "id": "followup_challenge",
+      "lang": "hinglish",
+      "text": "Achha, wahan sabse bada challenge kya tha, aur aapne use kaise handle kiya?",
+      "cleanedText": "achha, wahan sabse bada challenge kya tha, aur aapne use kaise handle kiya?",
+      "file": "/audio/hinglish/followup_challenge.wav"
+    },
+    "hi:followup_challenge": {
+      "id": "followup_challenge",
+      "lang": "hi",
+      "text": "अच्छा, वहां सबसे बड़ी चुनौती क्या थी, और आपने उसे कैसे संभाला?",
+      "cleanedText": "अच्छा, वहां सबसे बड़ी चुनौती क्या थी, और आपने उसे कैसे संभाला?",
+      "file": "/audio/hi/followup_challenge.wav"
+    },
+    "en:interview_complete": {
+      "id": "interview_complete",
+      "lang": "en",
+      "text": "Well done, that wraps up our practice interview. Let us check your feedback report together.",
+      "cleanedText": "well done, that wraps up our practice interview. let us check your feedback report together.",
+      "file": "/audio/en/interview_complete.wav"
+    },
+    "hinglish:interview_complete": {
+      "id": "interview_complete",
+      "lang": "hinglish",
+      "text": "Shabaash, aapka mock interview poora ho gaya. Chaliye ab aapki feedback report dekhte hain.",
+      "cleanedText": "shabaash, aapka mock interview poora ho gaya. chaliye ab aapki feedback report dekhte hain.",
+      "file": "/audio/hinglish/interview_complete.wav"
+    },
+    "hi:interview_complete": {
+      "id": "interview_complete",
+      "lang": "hi",
+      "text": "शाबाश, आपका मॉक इंटरव्यू पूरा हो गया। चलिए अब आपकी फीडबैक रिपोर्ट देखते हैं।",
+      "cleanedText": "शाबाश, आपका मॉक इंटरव्यू पूरा हो गया। चलिए अब आपकी फीडबैक रिपोर्ट देखते हैं।",
+      "file": "/audio/hi/interview_complete.wav"
+    },
+    "en:voice_preview": {
+      "id": "voice_preview",
+      "lang": "en",
+      "text": "Hello, I am Saathi, your interview partner. Let us make your next interview feel relaxed and natural.",
+      "cleanedText": "hello, i am saathi, your interview partner. let us make your next interview feel relaxed and natural.",
+      "file": "/audio/en/voice_preview.wav"
+    },
+    "hinglish:voice_preview": {
+      "id": "voice_preview",
+      "lang": "hinglish",
+      "text": "Namaste, main Saathi hoon, aapki interview partner. Chaliye milkar aapke interview ki aasaan practice karte hain.",
+      "cleanedText": "namaste, main saathi hoon, aapki interview partner. chaliye milkar aapke interview ki aasaan practice karte hain.",
+      "file": "/audio/hinglish/voice_preview.wav"
+    },
+    "hi:voice_preview": {
+      "id": "voice_preview",
+      "lang": "hi",
+      "text": "नमस्ते, मैं साथी हूँ, आपकी इंटरव्यू पार्टनर। चलिए मिलकर आपके इंटरव्यू की आसान प्रैक्टिस करते हैं।",
+      "cleanedText": "नमस्ते, मैं साथी हूँ, आपकी इंटरव्यू पार्टनर। चलिए मिलकर आपके इंटरव्यू की आसान प्रैक्टिस करते हैं।",
+      "file": "/audio/hi/voice_preview.wav"
+    },
+    "en:q_C1": {
+      "id": "q_C1",
+      "lang": "en",
+      "text": "Tell me about yourself.",
+      "cleanedText": "tell me about yourself.",
+      "file": "/audio/en/q_C1.wav"
+    },
+    "en:q_C1_followup": {
+      "id": "q_C1_followup",
+      "lang": "en",
+      "text": "What are you most proud of so far?",
+      "cleanedText": "what are you most proud of so far?",
+      "file": "/audio/en/q_C1_followup.wav"
+    },
+    "en:q_C1_hint": {
+      "id": "q_C1_hint",
+      "lang": "en",
+      "text": "Who you are → what you studied → one skill or project → your goal.",
+      "cleanedText": "who you are, what you studied, one skill or project, your goal.",
+      "file": "/audio/en/q_C1_hint.wav"
+    },
+    "en:q_C2": {
+      "id": "q_C2",
+      "lang": "en",
+      "text": "Why do you want this role?",
+      "cleanedText": "why do you want this role?",
+      "file": "/audio/en/q_C2.wav"
+    },
+    "en:q_C2_followup": {
+      "id": "q_C2_followup",
+      "lang": "en",
+      "text": "What do you know about the work in this role?",
+      "cleanedText": "what do you know about the work in this role?",
+      "file": "/audio/en/q_C2_followup.wav"
+    },
+    "en:q_C2_hint": {
+      "id": "q_C2_hint",
+      "lang": "en",
+      "text": "Connect your interest + one skill + what you want to learn.",
+      "cleanedText": "connect your interest one skill what you want to learn.",
+      "file": "/audio/en/q_C2_hint.wav"
+    },
+    "en:q_C3": {
+      "id": "q_C3",
+      "lang": "en",
+      "text": "What are your strengths, and one weakness?",
+      "cleanedText": "what are your strengths, and one weakness?",
+      "file": "/audio/en/q_C3.wav"
+    },
+    "en:q_C3_followup": {
+      "id": "q_C3_followup",
+      "lang": "en",
+      "text": "How are you working on that weakness?",
+      "cleanedText": "how are you working on that weakness?",
+      "file": "/audio/en/q_C3_followup.wav"
+    },
+    "en:q_C3_hint": {
+      "id": "q_C3_hint",
+      "lang": "en",
+      "text": "One strength with an example, and a real weakness you are improving.",
+      "cleanedText": "one strength with an example, and a real weakness you are improving.",
+      "file": "/audio/en/q_C3_hint.wav"
+    },
+    "en:q_C4": {
+      "id": "q_C4",
+      "lang": "en",
+      "text": "Tell me about a time you faced a challenge and how you handled it.",
+      "cleanedText": "tell me about a time you faced a challenge and how you handled it.",
+      "file": "/audio/en/q_C4.wav"
+    },
+    "en:q_C4_followup": {
+      "id": "q_C4_followup",
+      "lang": "en",
+      "text": "What would you do differently next time?",
+      "cleanedText": "what would you do differently next time?",
+      "file": "/audio/en/q_C4_followup.wav"
+    },
+    "en:q_C4_hint": {
+      "id": "q_C4_hint",
+      "lang": "en",
+      "text": "Use STAR: Situation, Task, Action, Result.",
+      "cleanedText": "use star: situation, task, action, result.",
+      "file": "/audio/en/q_C4_hint.wav"
+    },
+    "en:q_C5": {
+      "id": "q_C5",
+      "lang": "en",
+      "text": "Where do you see yourself in three years?",
+      "cleanedText": "where do you see yourself in three years?",
+      "file": "/audio/en/q_C5.wav"
+    },
+    "en:q_C5_followup": {
+      "id": "q_C5_followup",
+      "lang": "en",
+      "text": "What skills will you build to get there?",
+      "cleanedText": "what skills will you build to get there?",
+      "file": "/audio/en/q_C5_followup.wav"
+    },
+    "en:q_C5_hint": {
+      "id": "q_C5_hint",
+      "lang": "en",
+      "text": "Show ambition linked to this job.",
+      "cleanedText": "show ambition linked to this job.",
+      "file": "/audio/en/q_C5_hint.wav"
+    },
+    "en:q_C6": {
+      "id": "q_C6",
+      "lang": "en",
+      "text": "Do you have any questions for us?",
+      "cleanedText": "do you have any questions for us?",
+      "file": "/audio/en/q_C6.wav"
+    },
+    "en:q_C6_followup": {
+      "id": "q_C6_followup",
+      "lang": "en",
+      "text": "What would you like to know about the team?",
+      "cleanedText": "what would you like to know about the team?",
+      "file": "/audio/en/q_C6_followup.wav"
+    },
+    "en:q_C6_hint": {
+      "id": "q_C6_hint",
+      "lang": "en",
+      "text": "Always ask one question — about the team, training, or expectations.",
+      "cleanedText": "always ask one question, about the team, training, or expectations.",
+      "file": "/audio/en/q_C6_hint.wav"
+    },
+    "en:q_T1": {
+      "id": "q_T1",
+      "lang": "en",
+      "text": "Explain one project you built. What was your role in it?",
+      "cleanedText": "explain one project you built. what was your role in it?",
+      "file": "/audio/en/q_T1.wav"
+    },
+    "en:q_T1_followup": {
+      "id": "q_T1_followup",
+      "lang": "en",
+      "text": "What was the hardest technical part?",
+      "cleanedText": "what was the hardest technical part?",
+      "file": "/audio/en/q_T1_followup.wav"
+    },
+    "en:q_T1_hint": {
+      "id": "q_T1_hint",
+      "lang": "en",
+      "text": "Problem → what you built → your role → tech used → result.",
+      "cleanedText": "problem, what you built, your role, tech used, result.",
+      "file": "/audio/en/q_T1_hint.wav"
+    },
+    "en:q_T2": {
+      "id": "q_T2",
+      "lang": "en",
+      "text": "What is object-oriented programming? Explain its four pillars.",
+      "cleanedText": "what is object oriented programming? explain its four pillars.",
+      "file": "/audio/en/q_T2.wav"
+    },
+    "en:q_T2_followup": {
+      "id": "q_T2_followup",
+      "lang": "en",
+      "text": "Can you give a real-life example of inheritance?",
+      "cleanedText": "can you give a real life example of inheritance?",
+      "file": "/audio/en/q_T2_followup.wav"
+    },
+    "en:q_T2_hint": {
+      "id": "q_T2_hint",
+      "lang": "en",
+      "text": "Start with class and object, then name the four pillars.",
+      "cleanedText": "start with class and object, then name the four pillars.",
+      "file": "/audio/en/q_T2_hint.wav"
+    },
+    "en:q_T3": {
+      "id": "q_T3",
+      "lang": "en",
+      "text": "What is the difference between SQL and NoSQL databases?",
+      "cleanedText": "what is the difference between sql and nosql databases?",
+      "file": "/audio/en/q_T3.wav"
+    },
+    "en:q_T3_followup": {
+      "id": "q_T3_followup",
+      "lang": "en",
+      "text": "When would you choose NoSQL?",
+      "cleanedText": "when would you choose nosql?",
+      "file": "/audio/en/q_T3_followup.wav"
+    },
+    "en:q_T3_hint": {
+      "id": "q_T3_hint",
+      "lang": "en",
+      "text": "Compare structure, schema, and when to use each.",
+      "cleanedText": "compare structure, schema, and when to use each.",
+      "file": "/audio/en/q_T3_hint.wav"
+    },
+    "en:q_T4": {
+      "id": "q_T4",
+      "lang": "en",
+      "text": "What happens when you type a website address in the browser and press Enter?",
+      "cleanedText": "what happens when you type a website address in the browser and press enter?",
+      "file": "/audio/en/q_T4.wav"
+    },
+    "en:q_T4_followup": {
+      "id": "q_T4_followup",
+      "lang": "en",
+      "text": "What is the role of DNS here?",
+      "cleanedText": "what is the role of dns here?",
+      "file": "/audio/en/q_T4_followup.wav"
+    },
+    "en:q_T4_hint": {
+      "id": "q_T4_hint",
+      "lang": "en",
+      "text": "DNS → server → request → response → page shows.",
+      "cleanedText": "dns, server, request, response, page shows.",
+      "file": "/audio/en/q_T4_hint.wav"
+    },
+    "en:q_T5": {
+      "id": "q_T5",
+      "lang": "en",
+      "text": "What is the difference between a process and a thread?",
+      "cleanedText": "what is the difference between a process and a thread?",
+      "file": "/audio/en/q_T5.wav"
+    },
+    "en:q_T5_followup": {
+      "id": "q_T5_followup",
+      "lang": "en",
+      "text": "Why are threads faster to create?",
+      "cleanedText": "why are threads faster to create?",
+      "file": "/audio/en/q_T5_followup.wav"
+    },
+    "en:q_T5_hint": {
+      "id": "q_T5_hint",
+      "lang": "en",
+      "text": "Process = separate memory; threads share memory inside a process.",
+      "cleanedText": "process separate memory; threads share memory inside a process.",
+      "file": "/audio/en/q_T5_hint.wav"
+    },
+    "en:q_T6": {
+      "id": "q_T6",
+      "lang": "en",
+      "text": "What is an API? Give an example.",
+      "cleanedText": "what is an api? give an example.",
+      "file": "/audio/en/q_T6.wav"
+    },
+    "en:q_T6_followup": {
+      "id": "q_T6_followup",
+      "lang": "en",
+      "text": "How did you use an API in a project?",
+      "cleanedText": "how did you use an api in a project?",
+      "file": "/audio/en/q_T6_followup.wav"
+    },
+    "en:q_T6_hint": {
+      "id": "q_T6_hint",
+      "lang": "en",
+      "text": "Define it simply, then give one real example.",
+      "cleanedText": "define it simply, then give one real example.",
+      "file": "/audio/en/q_T6_hint.wav"
+    },
+    "en:q_T7": {
+      "id": "q_T7",
+      "lang": "en",
+      "text": "How would you find and fix a bug that happens only sometimes?",
+      "cleanedText": "how would you find and fix a bug that happens only sometimes?",
+      "file": "/audio/en/q_T7.wav"
+    },
+    "en:q_T7_followup": {
+      "id": "q_T7_followup",
+      "lang": "en",
+      "text": "Which debugging tools have you used?",
+      "cleanedText": "which debugging tools have you used?",
+      "file": "/audio/en/q_T7_followup.wav"
+    },
+    "en:q_T7_hint": {
+      "id": "q_T7_hint",
+      "lang": "en",
+      "text": "Reproduce → check logs → isolate → fix → test.",
+      "cleanedText": "reproduce, check logs, isolate, fix, test.",
+      "file": "/audio/en/q_T7_hint.wav"
+    },
+    "en:q_T8": {
+      "id": "q_T8",
+      "lang": "en",
+      "text": "What is time complexity? What is the time complexity of binary search?",
+      "cleanedText": "what is time complexity? what is the time complexity of binary search?",
+      "file": "/audio/en/q_T8.wav"
+    },
+    "en:q_T8_followup": {
+      "id": "q_T8_followup",
+      "lang": "en",
+      "text": "Why must the array be sorted?",
+      "cleanedText": "why must the array be sorted?",
+      "file": "/audio/en/q_T8_followup.wav"
+    },
+    "en:q_T8_hint": {
+      "id": "q_T8_hint",
+      "lang": "en",
+      "text": "Growth with input size; binary search is O(log n).",
+      "cleanedText": "growth with input size; binary search is o log n.",
+      "file": "/audio/en/q_T8_hint.wav"
+    },
+    "en:q_T9": {
+      "id": "q_T9",
+      "lang": "en",
+      "text": "What is Git and why do teams use it?",
+      "cleanedText": "what is git and why do teams use it?",
+      "file": "/audio/en/q_T9.wav"
+    },
+    "en:q_T9_followup": {
+      "id": "q_T9_followup",
+      "lang": "en",
+      "text": "What is a merge conflict?",
+      "cleanedText": "what is a merge conflict?",
+      "file": "/audio/en/q_T9_followup.wav"
+    },
+    "en:q_T9_hint": {
+      "id": "q_T9_hint",
+      "lang": "en",
+      "text": "Version control + teamwork + branches.",
+      "cleanedText": "version control teamwork branches.",
+      "file": "/audio/en/q_T9_hint.wav"
+    },
+    "en:q_T10": {
+      "id": "q_T10",
+      "lang": "en",
+      "text": "Explain machine learning in simple words, with a real example.",
+      "cleanedText": "explain machine learning in simple words, with a real example.",
+      "file": "/audio/en/q_T10.wav"
+    },
+    "en:q_T10_followup": {
+      "id": "q_T10_followup",
+      "lang": "en",
+      "text": "What is the difference between training and testing data?",
+      "cleanedText": "what is the difference between training and testing data?",
+      "file": "/audio/en/q_T10_followup.wav"
+    },
+    "en:q_T10_hint": {
+      "id": "q_T10_hint",
+      "lang": "en",
+      "text": "Learns patterns from data to predict — give an everyday example.",
+      "cleanedText": "learns patterns from data to predict, give an everyday example.",
+      "file": "/audio/en/q_T10_hint.wav"
+    },
+    "en:q_T11": {
+      "id": "q_T11",
+      "lang": "en",
+      "text": "What is React, and why do developers use components?",
+      "cleanedText": "what is react, and why do developers use components?",
+      "file": "/audio/en/q_T11.wav"
+    },
+    "en:q_T11_followup": {
+      "id": "q_T11_followup",
+      "lang": "en",
+      "text": "What is the difference between state and props?",
+      "cleanedText": "what is the difference between state and props?",
+      "file": "/audio/en/q_T11_followup.wav"
+    },
+    "en:q_T11_hint": {
+      "id": "q_T11_hint",
+      "lang": "en",
+      "text": "React = UI library; components = reusable building blocks.",
+      "cleanedText": "react ui library; components reusable building blocks.",
+      "file": "/audio/en/q_T11_hint.wav"
+    },
+    "en:q_T12": {
+      "id": "q_T12",
+      "lang": "en",
+      "text": "Why is Python popular? Name a few things you have done with it.",
+      "cleanedText": "why is python popular? name a few things you have done with it.",
+      "file": "/audio/en/q_T12.wav"
+    },
+    "en:q_T12_followup": {
+      "id": "q_T12_followup",
+      "lang": "en",
+      "text": "What is the difference between a list and a tuple?",
+      "cleanedText": "what is the difference between a list and a tuple?",
+      "file": "/audio/en/q_T12_followup.wav"
+    },
+    "en:q_T12_hint": {
+      "id": "q_T12_hint",
+      "lang": "en",
+      "text": "Simple syntax + huge libraries + your own example.",
+      "cleanedText": "simple syntax huge libraries your own example.",
+      "file": "/audio/en/q_T12_hint.wav"
+    },
+    "en:q_T13": {
+      "id": "q_T13",
+      "lang": "en",
+      "text": "How would you analyse sales data to find why sales dropped last month?",
+      "cleanedText": "how would you analyse sales data to find why sales dropped last month?",
+      "file": "/audio/en/q_T13.wav"
+    },
+    "en:q_T13_followup": {
+      "id": "q_T13_followup",
+      "lang": "en",
+      "text": "Which tool would you use — Excel, SQL or Python?",
+      "cleanedText": "which tool would you use, excel, sql or python?",
+      "file": "/audio/en/q_T13_followup.wav"
+    },
+    "en:q_T13_hint": {
+      "id": "q_T13_hint",
+      "lang": "en",
+      "text": "Compare periods → break down by product/region → find the cause → visualize.",
+      "cleanedText": "compare periods, break down by product or region, find the cause, visualize.",
+      "file": "/audio/en/q_T13_hint.wav"
+    },
+    "en:q_N1": {
+      "id": "q_N1",
+      "lang": "en",
+      "text": "A customer says your product is too expensive. How do you respond?",
+      "cleanedText": "a customer says your product is too expensive. how do you respond?",
+      "file": "/audio/en/q_N1.wav"
+    },
+    "en:q_N1_followup": {
+      "id": "q_N1_followup",
+      "lang": "en",
+      "text": "What if they still say no?",
+      "cleanedText": "what if they still say no?",
+      "file": "/audio/en/q_N1_followup.wav"
+    },
+    "en:q_N1_hint": {
+      "id": "q_N1_hint",
+      "lang": "en",
+      "text": "Listen first, then explain value, not just price.",
+      "cleanedText": "listen first, then explain value, not just price.",
+      "file": "/audio/en/q_N1_hint.wav"
+    },
+    "en:q_N2": {
+      "id": "q_N2",
+      "lang": "en",
+      "text": "A customer is angry about a late delivery. What will you say?",
+      "cleanedText": "a customer is angry about a late delivery. what will you say?",
+      "file": "/audio/en/q_N2.wav"
+    },
+    "en:q_N2_followup": {
+      "id": "q_N2_followup",
+      "lang": "en",
+      "text": "How would you make sure it doesn't happen again?",
+      "cleanedText": "how would you make sure it doesn't happen again?",
+      "file": "/audio/en/q_N2_followup.wav"
+    },
+    "en:q_N2_hint": {
+      "id": "q_N2_hint",
+      "lang": "en",
+      "text": "Apologize → listen → give a clear solution and timeline.",
+      "cleanedText": "apologize, listen, give a clear solution and timeline.",
+      "file": "/audio/en/q_N2_hint.wav"
+    },
+    "en:q_N3": {
+      "id": "q_N3",
+      "lang": "en",
+      "text": "Sell me this pen.",
+      "cleanedText": "sell me this pen.",
+      "file": "/audio/en/q_N3.wav"
+    },
+    "en:q_N3_followup": {
+      "id": "q_N3_followup",
+      "lang": "en",
+      "text": "What question would you ask the customer first?",
+      "cleanedText": "what question would you ask the customer first?",
+      "file": "/audio/en/q_N3_followup.wav"
+    },
+    "en:q_N3_hint": {
+      "id": "q_N3_hint",
+      "lang": "en",
+      "text": "Ask about their need first, then sell the benefit.",
+      "cleanedText": "ask about their need first, then sell the benefit.",
+      "file": "/audio/en/q_N3_hint.wav"
+    },
+    "en:q_N4": {
+      "id": "q_N4",
+      "lang": "en",
+      "text": "How do you handle a sales target that feels too hard?",
+      "cleanedText": "how do you handle a sales target that feels too hard?",
+      "file": "/audio/en/q_N4.wav"
+    },
+    "en:q_N4_followup": {
+      "id": "q_N4_followup",
+      "lang": "en",
+      "text": "Tell me about a target you achieved.",
+      "cleanedText": "tell me about a target you achieved.",
+      "file": "/audio/en/q_N4_followup.wav"
+    },
+    "en:q_N4_hint": {
+      "id": "q_N4_hint",
+      "lang": "en",
+      "text": "Break the big target into small daily goals.",
+      "cleanedText": "break the big target into small daily goals.",
+      "file": "/audio/en/q_N4_hint.wav"
+    },
+    "en:q_N5": {
+      "id": "q_N5",
+      "lang": "en",
+      "text": "Tell me about a time you worked in a team. What was your role?",
+      "cleanedText": "tell me about a time you worked in a team. what was your role?",
+      "file": "/audio/en/q_N5.wav"
+    },
+    "en:q_N5_followup": {
+      "id": "q_N5_followup",
+      "lang": "en",
+      "text": "Was there any disagreement? How was it solved?",
+      "cleanedText": "was there any disagreement? how was it solved?",
+      "file": "/audio/en/q_N5_followup.wav"
+    },
+    "en:q_N5_hint": {
+      "id": "q_N5_hint",
+      "lang": "en",
+      "text": "Say clearly what YOU did and the result.",
+      "cleanedText": "say clearly what you did and the result.",
+      "file": "/audio/en/q_N5_hint.wav"
+    },
+    "en:q_N6": {
+      "id": "q_N6",
+      "lang": "en",
+      "text": "How would you explain a new product to someone who is not comfortable with technology?",
+      "cleanedText": "how would you explain a new product to someone who is not comfortable with technology?",
+      "file": "/audio/en/q_N6.wav"
+    },
+    "en:q_N6_followup": {
+      "id": "q_N6_followup",
+      "lang": "en",
+      "text": "How would you check that they understood?",
+      "cleanedText": "how would you check that they understood?",
+      "file": "/audio/en/q_N6_followup.wav"
+    },
+    "en:q_N6_hint": {
+      "id": "q_N6_hint",
+      "lang": "en",
+      "text": "Simple words, one step at a time, show don't tell.",
+      "cleanedText": "simple words, one step at a time, show don't tell.",
+      "file": "/audio/en/q_N6_hint.wav"
+    },
+    "en:q_N7": {
+      "id": "q_N7",
+      "lang": "en",
+      "text": "What would you do if you made a mistake that affected a customer?",
+      "cleanedText": "what would you do if you made a mistake that affected a customer?",
+      "file": "/audio/en/q_N7.wav"
+    },
+    "en:q_N7_followup": {
+      "id": "q_N7_followup",
+      "lang": "en",
+      "text": "How would you inform your manager?",
+      "cleanedText": "how would you inform your manager?",
+      "file": "/audio/en/q_N7_followup.wav"
+    },
+    "en:q_N7_hint": {
+      "id": "q_N7_hint",
+      "lang": "en",
+      "text": "Own it → inform → fix → learn.",
+      "cleanedText": "own it, inform, fix, learn.",
+      "file": "/audio/en/q_N7_hint.wav"
+    },
+    "en:q_N8": {
+      "id": "q_N8",
+      "lang": "en",
+      "text": "How do you manage your time when you have many tasks?",
+      "cleanedText": "how do you manage your time when you have many tasks?",
+      "file": "/audio/en/q_N8.wav"
+    },
+    "en:q_N8_followup": {
+      "id": "q_N8_followup",
+      "lang": "en",
+      "text": "What do you do when two tasks are urgent?",
+      "cleanedText": "what do you do when two tasks are urgent?",
+      "file": "/audio/en/q_N8_followup.wav"
+    },
+    "en:q_N8_hint": {
+      "id": "q_N8_hint",
+      "lang": "en",
+      "text": "List, priorities, deadlines.",
+      "cleanedText": "list, priorities, deadlines.",
+      "file": "/audio/en/q_N8_hint.wav"
+    },
+    "en:q_N9": {
+      "id": "q_N9",
+      "lang": "en",
+      "text": "Why should we hire you?",
+      "cleanedText": "why should we hire you?",
+      "file": "/audio/en/q_N9.wav"
+    },
+    "en:q_N9_followup": {
+      "id": "q_N9_followup",
+      "lang": "en",
+      "text": "What makes you different from other candidates?",
+      "cleanedText": "what makes you different from other candidates?",
+      "file": "/audio/en/q_N9_followup.wav"
+    },
+    "en:q_N9_hint": {
+      "id": "q_N9_hint",
+      "lang": "en",
+      "text": "Two strengths + proof + how they help the company.",
+      "cleanedText": "two strengths proof how they help the company.",
+      "file": "/audio/en/q_N9_hint.wav"
+    },
+    "en:q_N10": {
+      "id": "q_N10",
+      "lang": "en",
+      "text": "How would you help a customer who speaks a different language than you?",
+      "cleanedText": "how would you help a customer who speaks a different language than you?",
+      "file": "/audio/en/q_N10.wav"
+    },
+    "en:q_N10_followup": {
+      "id": "q_N10_followup",
+      "lang": "en",
+      "text": "Which languages are you comfortable in?",
+      "cleanedText": "which languages are you comfortable in?",
+      "file": "/audio/en/q_N10_followup.wav"
+    },
+    "en:q_N10_hint": {
+      "id": "q_N10_hint",
+      "lang": "en",
+      "text": "Patience, simple words, find help if needed.",
+      "cleanedText": "patience, simple words, find help if needed.",
+      "file": "/audio/en/q_N10_hint.wav"
+    },
+    "en:q_N11": {
+      "id": "q_N11",
+      "lang": "en",
+      "text": "A bank customer wants to open an account but has no documents with them. What will you do?",
+      "cleanedText": "a bank customer wants to open an account but has no documents with them. what will you do?",
+      "file": "/audio/en/q_N11.wav"
+    },
+    "en:q_N11_followup": {
+      "id": "q_N11_followup",
+      "lang": "en",
+      "text": "How would you explain KYC in simple words?",
+      "cleanedText": "how would you explain kyc in simple words?",
+      "file": "/audio/en/q_N11_followup.wav"
+    },
+    "en:q_N11_hint": {
+      "id": "q_N11_hint",
+      "lang": "en",
+      "text": "Stay polite, explain required documents clearly, give next steps.",
+      "cleanedText": "stay polite, explain required documents clearly, give next steps.",
+      "file": "/audio/en/q_N11_hint.wav"
+    },
+    "en:q_N12": {
+      "id": "q_N12",
+      "lang": "en",
+      "text": "A customer in your store can't find what they want. How do you help?",
+      "cleanedText": "a customer in your store can't find what they want. how do you help?",
+      "file": "/audio/en/q_N12.wav"
+    },
+    "en:q_N12_followup": {
+      "id": "q_N12_followup",
+      "lang": "en",
+      "text": "What if that item is out of stock?",
+      "cleanedText": "what if that item is out of stock?",
+      "file": "/audio/en/q_N12_followup.wav"
+    },
+    "en:q_N12_hint": {
+      "id": "q_N12_hint",
+      "lang": "en",
+      "text": "Ask the need → show options → suggest an alternative.",
+      "cleanedText": "ask the need, show options, suggest an alternative.",
+      "file": "/audio/en/q_N12_hint.wav"
+    }
+  }
 }

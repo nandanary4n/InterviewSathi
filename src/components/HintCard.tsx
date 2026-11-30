@@ -16,13 +16,18 @@ export const HintCard: React.FC<HintCardProps> = ({ hint, lang, onDismiss }) => 
     <div
       role="status"
       aria-live="polite"
-      className="animate-slide-up-calm w-full rounded-2xl border border-[#FF9933]/30 bg-[#231F38] px-4 py-3 text-left shadow-md"
+      className="animate-slide-up-calm w-full rounded-2xl border border-[#FF9933]/45 bg-[#231F38]/95 px-4 py-3.5 text-left shadow-xl shadow-black/40 backdrop-blur-sm lg:fixed lg:bottom-24 lg:right-6 lg:z-40 lg:w-88"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <Lightbulb size={18} className="mt-0.5 shrink-0 text-[#FF9933]" aria-hidden="true" />
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Lightbulb size={16} className="shrink-0 text-[#FF9933]" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF9933]">
+              Live Coach · No Rush
+            </span>
+          </div>
           <p className="text-sm leading-relaxed text-amber-100">
-            <strong className="font-semibold text-[#FF9933] mr-1.5">{prefix}</strong>
+            <strong className="font-semibold text-white mr-1.5">{prefix}</strong>
             {hint}
           </p>
         </div>

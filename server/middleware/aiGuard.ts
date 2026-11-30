@@ -67,13 +67,17 @@ export function aiGuard(req: Request, res: Response, next: NextFunction): void {
     return;
   }
 
-  // Per-IP per-minute cap
+  // Per-IP per-minute cap (TTS sentences need higher burst allowance than LLM turns)
   pruneStaleIps(now);
   const ip = getClientIp(req);
+  const isTts = req.baseUrl === '/api/tts' || req.baseUrl === '/api/sarvam';
+  const perMinuteLimit = isTts
+    ? Math.max(90, config.aiRateLimitPerMinute * 4)
+    : config.aiRateLimitPerMinute;
   const entry = ipWindows.get(ip) ?? { timestamps: [] };
   entry.timestamps = entry.timestamps.filter((ts) => now - ts < WINDOW_MS);
 
-  if (entry.timestamps.length >= config.aiRateLimitPerMinute) {
+  if (entry.timestamps.length >= perMinuteLimit) {
     ipWindows.set(ip, entry);
     res.status(429).json({
       error: 'AI_LIMIT_REACHED',

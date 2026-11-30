@@ -518,10 +518,15 @@ export function selectNextMainQuestion(
 
 function pickAcknowledgement(
   lang: Language,
-  rng: () => number
+  rng: () => number,
+  lastAckVoiceId: VoiceLineId | null
 ): { text: string; voiceId: VoiceLineId } {
-  const idx = Math.floor(rng() * ACK_VOICE_IDS.length);
-  const voiceId = ACK_VOICE_IDS[Math.min(idx, ACK_VOICE_IDS.length - 1)];
+  const pool =
+    ACK_VOICE_IDS.length > 1 && lastAckVoiceId
+      ? ACK_VOICE_IDS.filter((id) => id !== lastAckVoiceId)
+      : ACK_VOICE_IDS;
+  const idx = Math.floor(rng() * pool.length);
+  const voiceId = pool[Math.min(idx, pool.length - 1)];
   return {
     text: getVoiceLine(voiceId, lang),
     voiceId,
@@ -531,6 +536,7 @@ function pickAcknowledgement(
 export class DemoBrain implements InterviewBrain {
   readonly mode = 'demo' as const;
   private rng: () => number;
+  private lastAckVoiceId: VoiceLineId | null = null;
 
   constructor(rng: () => number = Math.random) {
     this.rng = rng;
@@ -611,7 +617,8 @@ export class DemoBrain implements InterviewBrain {
       };
     }
 
-    const ackChoice = pickAcknowledgement(session.lang, this.rng);
+    const ackChoice = pickAcknowledgement(session.lang, this.rng, this.lastAckVoiceId);
+    this.lastAckVoiceId = ackChoice.voiceId;
 
     // Check follow-up rules (max ONE follow-up per main question)
     if (!session.followUpsUsedForCurrent && session.currentQuestion) {

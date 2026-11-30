@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildConversationActionPlan,
   buildTemplateQuestionTip,
   computeKeywordCoverage,
   computeScores,
   computeSessionMetrics,
   detectFillers,
+  detectStumbleRepeat,
 } from './scoring';
 import { detectDonePhrase, detectGlobalCommand } from './voiceCommands';
 import { QUESTION_BANK } from '../data/questionBank';
@@ -103,4 +105,33 @@ test('voiceCommands detects done-phrases and global commands in EN/HI/Hinglish',
   assert.equal(detectGlobalCommand('मदद'), 'hint');
   assert.equal(detectGlobalCommand('stop interview'), 'stop');
   assert.equal(detectGlobalCommand('phir se', { isReportScreen: true }), 'again');
+});
+
+test('detectStumbleRepeat and buildConversationActionPlan surface repeated words, fillers, and improvements', () => {
+  assert.equal(detectStumbleRepeat('I built a I I project'), 'i');
+  assert.equal(detectStumbleRepeat('my project was my project was a web app'), 'my project was');
+  assert.equal(detectStumbleRepeat('I built a clean React app'), null);
+
+  const plan = buildConversationActionPlan({
+    scores: { confidence: 4.5, clarity: 5.0, answerQuality: 4.0 },
+    metrics: {
+      fillerCount: 5,
+      fillerBreakdown: { matlab: 4, umm: 1 },
+      fumbleCount: 2,
+      wordsPerMinute: 85,
+      avgAnswerWords: 18,
+      totalWords: 90,
+      perQuestionCoverage: [0.2],
+      avgKeywordCoverage: 0.2,
+    },
+    fumbles: [
+      { questionId: 'C1', questionText: 'Tell me about yourself.', reason: 'silence', detail: 'Paused >4s', timestamp: '10:00' },
+      { questionId: 'C2', questionText: 'Why this role?', reason: 'fillers', detail: 'Repeated filler "matlab" (4x)', timestamp: '10:01' },
+    ],
+    skippedCount: 0,
+  });
+
+  assert.equal(plan.readinessLabel, 'Needs Practice');
+  assert.ok(plan.improvements.some((line) => line.includes('matlab')));
+  assert.ok(plan.improvements.some((line) => line.includes('2 fumble moment')));
 });

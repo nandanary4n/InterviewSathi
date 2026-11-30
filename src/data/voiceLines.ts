@@ -14,6 +14,10 @@ export type VoiceLineId =
   | 'ack_2'
   | 'ack_3'
   | 'ack_4'
+  | 'ack_5'
+  | 'ack_6'
+  | 'ack_7'
+  | 'ack_8'
   | 'encourage_dont_know'
   | 'skip_ack'
   | 'followup_elaborate'
@@ -94,27 +98,51 @@ export const VOICE_LINES: Record<VoiceLineId, VoiceLineEntry> = {
   },
   ack_1: {
     id: 'ack_1',
-    en: 'Right, that makes good sense.',
-    hinglish: 'Achha, yeh baat kaafi clear thi.',
-    hi: 'अच्छा, यह बात काफी साफ थी।',
+    en: 'I like how clearly you put that.',
+    hinglish: 'Wah, aapne yeh baat kaafi clear rakhi.',
+    hi: 'वाह, आपने यह बात काफी साफ तरीके से रखी।',
   },
   ack_2: {
     id: 'ack_2',
-    en: 'Okay, thank you for sharing that.',
-    hinglish: 'Bahut badhiya, achha bataya aapne.',
-    hi: 'बहुत बढ़िया, अच्छा बताया आपने।',
+    en: 'That is a really thoughtful way to look at it.',
+    hinglish: 'Achha laga sunke, aapne kaafi soch kar bataya.',
+    hi: 'अच्छा लगा सुनकर, आपने काफी सोच कर बताया।',
   },
   ack_3: {
     id: 'ack_3',
-    en: 'Nice, I really liked how you explained that.',
-    hinglish: 'Theek hai, samajh gayi.',
-    hi: 'ठीक है, समझ गई।',
+    en: 'Nice, I can picture how you handled that.',
+    hinglish: 'Bahut badhiya, aapki approach kaafi practical lagi.',
+    hi: 'बहुत बढ़िया, आपका तरीका काफी व्यावहारिक लगा।',
   },
   ack_4: {
     id: 'ack_4',
-    en: 'Got it, that sounded very clear.',
-    hinglish: 'Chaliye, badhiya point tha.',
-    hi: 'चलिए, बढ़िया बात कही।',
+    en: 'Appreciate how honest and calm you sounded there.',
+    hinglish: 'Chaliye, aapne bilkul shaanti aur confidence se bataya.',
+    hi: 'चलिए, आपने बिल्कुल शांति और आत्मविश्वास से बताया।',
+  },
+  ack_5: {
+    id: 'ack_5',
+    en: 'That example really brings your experience to life.',
+    hinglish: 'Sahi hai, is example se aapka kaam achhe se samajh aaya.',
+    hi: 'सही है, इस उदाहरण से आपका काम अच्छे से समझ आया।',
+  },
+  ack_6: {
+    id: 'ack_6',
+    en: 'Lovely, you kept that simple and to the point.',
+    hinglish: 'Badhiya, aapne seedhe aur aasaan shabdon mein bataya.',
+    hi: 'बढ़िया, आपने सीधे और आसान शब्दों में बताया।',
+  },
+  ack_7: {
+    id: 'ack_7',
+    en: 'Interesting point, I can see you learned a lot from that.',
+    hinglish: 'Achha point hai, lagta hai aapne isse kaafi kuch seekha.',
+    hi: 'अच्छा पॉइंट है, लगता है आपने इससे काफी कुछ सीखा।',
+  },
+  ack_8: {
+    id: 'ack_8',
+    en: 'You explained that smoothly, no rush at all.',
+    hinglish: 'Aaram se bahut achha samjhaya aapne, aise hi chalte rahiye.',
+    hi: 'आराम से बहुत अच्छा समझाया आपने, ऐसे ही चलते रहिए।',
   },
   encourage_dont_know: {
     id: 'encourage_dont_know',
@@ -154,7 +182,16 @@ export const VOICE_LINES: Record<VoiceLineId, VoiceLineEntry> = {
   },
 };
 
-export const ACK_VOICE_IDS: readonly VoiceLineId[] = ['ack_1', 'ack_2', 'ack_3', 'ack_4'];
+export const ACK_VOICE_IDS: readonly VoiceLineId[] = [
+  'ack_1',
+  'ack_2',
+  'ack_3',
+  'ack_4',
+  'ack_5',
+  'ack_6',
+  'ack_7',
+  'ack_8',
+];
 
 export function getVoiceLine(id: VoiceLineId, lang: Language): string {
   return VOICE_LINES[id][lang];

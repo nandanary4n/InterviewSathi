@@ -84,9 +84,9 @@ export const InterviewScreen: React.FC<InterviewScreenProps> = ({
     ? 'Saathi is thinking…'
     : isSaathiSpeaking
       ? 'Saathi is speaking · Tap orb to barge in'
-      : isListening
-        ? 'Listening… say "Done" or tap Done when finished'
-        : 'Tap the mic orb to answer';
+        : isListening
+          ? 'Listening… speak naturally (auto-sends after a brief pause)'
+          : 'Tap the mic orb to answer';
 
   const handleTypedSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -413,7 +413,7 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
 
       const controller = new AbortController();
       fetchAbortRef.current = controller;
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
 
       try {
         const res = await fetch('/api/tts', {
@@ -544,7 +544,7 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
             }
             finish(true);
           }
-        }, 850);
+        }, 2000);
       });
     },
     []
@@ -600,8 +600,28 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
         return range;
       });
 
-      // Tier 2: /api/tts (Sarvam Bulbul v3) — synthesize per sentence & play sequentially with 200ms gap
+      // Tier 2: /api/tts (Sarvam Bulbul v3) — synthesize whole short segment in one call to keep voice consistent
       if (sarvamEnabledRef.current) {
+        if (cleaned.text.length <= 500) {
+          const singleAudio = await fetchServerTtsSentence(cleaned.text, segment.lang, speaker, token);
+          if (sessionTokenRef.current !== token) {
+            if (singleAudio) URL.revokeObjectURL(singleAudio.blobUrl);
+            return false;
+          }
+          if (singleAudio) {
+            setActiveEngine('sarvam');
+            const played = await playAudioSource(
+              singleAudio.blobUrl,
+              true,
+              segmentWordOffset,
+              segmentWordCount,
+              token
+            );
+            if (sessionTokenRef.current !== token) return false;
+            if (played) return true;
+          }
+        }
+
         let serverFailed = false;
         // Prefetch first sentence
         let nextFetchPromise: Promise<{ blobUrl: string } | null> | null =

@@ -35,7 +35,7 @@ import type {
   Track,
   TranscriptLine,
 } from './types';
-import { detectFillers } from './utils/scoring';
+import { detectFillers, detectStumbleRepeat } from './utils/scoring';
 import {
   loadPastSessions,
   loadSettings,
@@ -207,7 +207,7 @@ export default function App() {
     async (
       text: string,
       speakLang: Language,
-      options?: { listenAfter?: boolean; overrideRecLang?: Language; voiceId?: string }
+      options?: { listenAfter?: boolean; overrideRecLang?: Language; voiceId?: string; keepSilenceFlag?: boolean }
     ) => {
       const listenAfter = options?.listenAfter ?? true;
       recognition.stopListening();
@@ -219,7 +219,9 @@ export default function App() {
 
       // Reset turn timing & fumble trackers for the new user turn
       answerStartTimeRef.current = Date.now();
-      silenceHintTriggeredRef.current = false;
+      if (!options?.keepSilenceFlag) {
+        silenceHintTriggeredRef.current = false;
+      }
       fillerTimestampsRef.current = [];
       lastFillerCountRef.current = 0;
 
@@ -341,7 +343,7 @@ export default function App() {
 
   // Trigger calm fumble hint (does NOT stop mic!)
   const triggerHint = useCallback(
-    (reason: FumbleEvent['reason'], detail: string) => {
+    (reason: FumbleEvent['reason'], detail: string, customHint?: string) => {
       const curSession = sessionRef.current;
       if (!curSession || !curSession.currentQuestion) return;
 
@@ -350,7 +352,7 @@ export default function App() {
       }
 
       hintsShownForQuestionRef.current += 1;
-      setActiveHint(curSession.currentQuestion.hint);
+      setActiveHint(customHint ?? curSession.currentQuestion.hint);
 
       const fumble: FumbleEvent = {
         questionId: curSession.currentQuestion.id,
@@ -661,7 +663,7 @@ export default function App() {
 
           await speech.speakSequence([
             ...(ack ? [{ text: ack, lang: curSession.lang, voiceId: ackVoiceId }] : []),
-            { text: followUp, lang: 'en', voiceId: followUpVoiceId },
+            { text: followUp, lang: followUpVoiceId?.startsWith('q_') ? 'en' : curSession.lang, voiceId: followUpVoiceId },
           ]);
 
           answerStartTimeRef.current = Date.now();
@@ -790,9 +792,9 @@ export default function App() {
       }
     }
 
-    // Fumble helper: 3+ filler words within 10 seconds during interview
+    // Fumble helper: 2+ filler words within 12s OR repeated word/phrase stumble during interview
     if (screen === 'interview' && settings.fumbleHintsEnabled) {
-      const { total } = detectFillers(combined);
+      const { total, breakdown } = detectFillers(combined);
       if (total > lastFillerCountRef.current) {
         const delta = total - lastFillerCountRef.current;
         const now = Date.now();
@@ -800,12 +802,28 @@ export default function App() {
           fillerTimestampsRef.current.push(now);
         }
         lastFillerCountRef.current = total;
-        fillerTimestampsRef.current = fillerTimestampsRef.current.filter((t) => now - t <= 10_000);
+        fillerTimestampsRef.current = fillerTimestampsRef.current.filter((t) => now - t <= 12_000);
 
-        if (fillerTimestampsRef.current.length >= 3) {
+        if (fillerTimestampsRef.current.length >= 2) {
           fillerTimestampsRef.current = [];
-          triggerHint('fillers', '3+ filler words within 10 seconds');
+          const top = Object.entries(breakdown).sort((a, b) => b[1] - a[1])[0];
+          const baseHint = sessionRef.current?.currentQuestion?.hint ?? '';
+          const specificDetail = top ? `Repeated filler "${top[0]}" (${top[1]}x)` : 'Repeated filler words while answering';
+          const customHint = top
+            ? `No pressure — pause silently instead of "${top[0]}" (${top[1]}x). ${baseHint}`
+            : undefined;
+          triggerHint('fillers', specificDetail, customHint);
         }
+      }
+
+      const repeatedPhrase = detectStumbleRepeat(combined);
+      if (repeatedPhrase && hintsShownForQuestionRef.current === 0) {
+        const baseHint = sessionRef.current?.currentQuestion?.hint ?? '';
+        triggerHint(
+          'fillers',
+          `Repeated "${repeatedPhrase}" while speaking`,
+          `Take a calm breath, no rush — restart cleanly instead of repeating "${repeatedPhrase}". ${baseHint}`
+        );
       }
     }
   }, [
@@ -823,7 +841,7 @@ export default function App() {
     triggerHint,
   ]);
 
-  // 2. Silence timers: >4s fumble hint during interview, and 7s silence auto-submit after speaking
+  // 2. Responsive turn-taking: auto-submit ~1.5-2s after speaking stops, and gentle check-in if silent >6s
   useEffect(() => {
     if (
       (screen !== 'setup' && screen !== 'interview') ||
@@ -835,25 +853,47 @@ export default function App() {
     }
 
     const spokenText = `${recognition.finalText} ${recognition.interimText}`.trim();
-    if (!spokenText || !recognition.lastSpeechTime) return;
 
     const interval = setInterval(() => {
       if (submittingRef.current || speech.isSpeaking) return;
-      const silentMs = Date.now() - (recognition.lastSpeechTime ?? Date.now());
 
-      // 4-second silence -> calm fumble hint (interview only, no interruption)
-      if (
-        screen === 'interview' &&
-        settings.fumbleHintsEnabled &&
-        silentMs > 4000 &&
-        !silenceHintTriggeredRef.current
-      ) {
-        silenceHintTriggeredRef.current = true;
-        triggerHint('silence', 'Paused over 4 seconds while answering');
+      // Case A: User has not started speaking yet -> gentle check-in after 6s (interview only, once per question)
+      if (!spokenText) {
+        if (
+          screen === 'interview' &&
+          !silenceHintTriggeredRef.current &&
+          Date.now() - answerStartTimeRef.current >= 6000
+        ) {
+          silenceHintTriggeredRef.current = true;
+          clearInterval(interval);
+          if (settings.fumbleHintsEnabled) {
+            triggerHint('silence', 'No response after 6 seconds');
+          }
+          const curLang = sessionRef.current?.lang ?? langRef.current;
+          const nudge =
+            curLang === 'hi'
+              ? 'कोई जल्दी नहीं है। क्या आपको सुझाव चाहिए, या हम अगले सवाल पर चलें?'
+              : curLang === 'hinglish'
+                ? 'Koi jaldi nahi hai. Kya aapko hint chahiye, ya hum agle sawaal par chalein?'
+                : 'Take your time. Would you like a hint, or should we move to the next question?';
+          void speakAndListen(nudge, curLang, { keepSilenceFlag: true });
+        }
+        return;
       }
 
-      // 7-second silence -> finish turn automatically
-      if (silentMs >= 7000) {
+      if (!recognition.lastSpeechTime) return;
+      const silentMs = Date.now() - recognition.lastSpeechTime;
+      const hasPendingInterim = Boolean(recognition.interimText.trim());
+      const submitAfterMs =
+        screen === 'setup'
+          ? hasPendingInterim
+            ? 2200
+            : 1500
+          : hasPendingInterim
+            ? 2800
+            : 2000;
+
+      if (silentMs >= submitAfterMs) {
         clearInterval(interval);
         if (screen === 'setup') {
           handleSetupAnswer(spokenText);
@@ -861,7 +901,7 @@ export default function App() {
           handleInterviewAnswer(spokenText);
         }
       }
-    }, 500);
+    }, 300);
 
     return () => clearInterval(interval);
   }, [
@@ -874,6 +914,7 @@ export default function App() {
     screen,
     settings.fumbleHintsEnabled,
     setupStep,
+    speakAndListen,
     speech.isSpeaking,
     triggerHint,
   ]);

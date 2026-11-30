@@ -211,7 +211,8 @@ aiRouter.post('/turn', async (req, res) => {
       'React naturally like a real interviewer listening closely across the table to specific details, projects, or questions the candidate just mentioned.',
       'If the candidate asks you to focus on a topic, clarify a question, or interview them a certain way, adapt naturally on the spot.',
       'Ask interview questions in crisp, natural spoken English with everyday words and contractions.',
-      `Speak acknowledgements ("ack") in ${getLangInstruction(lang)} using natural fillers like achha, toh, chaliye, okay, or right.`,
+      `Speak acknowledgements ("ack") in ${getLangInstruction(lang)} like a warm, supportive human mentor so the candidate feels relaxed and never pressured.`,
+      'NEVER repeat generic stock phrases like "Got it", "I understand", "You are good", "Thank you for sharing", or "That makes sense". React to a specific detail from candidateAnswer and vary your phrasing every turn.',
       'At most one follow-up per main question. Match the role and experience level. Be encouraging, curious, and human.',
       'Return ONLY a valid JSON object: { "ack": string, "followUp": string | null, "nextQuestion": string | null }.',
     ].join(' ');
@@ -250,7 +251,7 @@ aiRouter.post('/turn', async (req, res) => {
     );
 
     res.json({
-      ack: typeof parsed.ack === 'string' && parsed.ack.trim() ? parsed.ack.trim() : 'Got it, love that point.',
+      ack: typeof parsed.ack === 'string' && parsed.ack.trim() ? parsed.ack.trim() : 'That was a thoughtful answer, let us keep going.',
       followUp: !followUpsUsed && typeof parsed.followUp === 'string' && parsed.followUp.trim()
         ? parsed.followUp.trim()
         : null,
@@ -277,7 +278,7 @@ aiRouter.post('/report', async (req, res) => {
     const systemInstruction = [
       SPOKEN_INTERVIEWER_PROMPT,
       'You are Saathi, a warm, supportive Indian female career mentor giving post-interview spoken feedback.',
-      `Write "summary" and each perQuestion "tip" in ${getLangInstruction(lang)}.`,
+      `Write "summary" (analyzing the whole conversation: overall readiness, repeated filler words/fumbles from metrics, and top 2-3 areas to improve) and each perQuestion "tip" in ${getLangInstruction(lang)}.`,
       'Write each perQuestion "betterAnswer" in natural, confident spoken English rewritten from the candidate\'s own answer.',
       'Return ONLY JSON: { "summary": string, "perQuestion": [{ "tip": string, "betterAnswer": string }] }.',
     ].join(' ');

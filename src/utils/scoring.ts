@@ -11,10 +11,17 @@ export const FILLER_PHRASES = [
   'you know',
   'kya bolte',
   'haan toh',
+  'i mean',
+  'sort of',
+  'kind of',
+  'you see',
   'umm',
   'um',
   'uhh',
   'uh',
+  'erm',
+  'er',
+  'ahh',
   'hmm',
   'like',
   'basically',
@@ -22,9 +29,110 @@ export const FILLER_PHRASES = [
   'matlab',
   'mtlb',
   'woh',
+  'yaar',
   'मतलब',
   'वो',
 ] as const;
+
+/**
+ * Detects if a speaker is stumbling: repeating a word back-to-back or repeating a 2-6 word phrase/sentence.
+ */
+export function detectStumbleRepeat(text: string): string | null {
+  const words = text.toLowerCase().replace(/[.,!?;:"'()]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return null;
+
+  for (let i = 1; i < words.length; i++) {
+    if (words[i] === words[i - 1]) {
+      return words[i];
+    }
+  }
+
+  for (let len = 6; len >= 2; len--) {
+    if (words.length < len * 2) continue;
+    const seen = new Set<string>();
+    for (let i = 0; i <= words.length - len; i++) {
+      const phrase = words.slice(i, i + len).join(' ');
+      if (seen.has(phrase)) {
+        return phrase;
+      }
+      if (i >= len - 1) {
+        seen.add(words.slice(i - len + 1, i + 1).join(' '));
+      }
+    }
+  }
+  return null;
+}
+
+export interface ConversationActionPlan {
+  readinessLabel: 'Interview Ready' | 'Developing' | 'Needs Practice';
+  readinessTone: 'good' | 'warn' | 'low';
+  improvements: string[];
+}
+
+/**
+ * Builds whole-conversation readiness & concrete improvement points (works offline and online).
+ */
+export function buildConversationActionPlan(params: {
+  scores: ReportScores;
+  metrics: SessionMetrics;
+  fumbles: FumbleEvent[];
+  skippedCount: number;
+}): ConversationActionPlan {
+  const { scores, metrics, fumbles, skippedCount } = params;
+  const avg = (scores.confidence + scores.clarity + scores.answerQuality) / 3;
+  const readinessLabel =
+    avg >= 7.5 && skippedCount === 0
+      ? 'Interview Ready'
+      : avg >= 5.5
+        ? 'Developing'
+        : 'Needs Practice';
+  const readinessTone =
+    readinessLabel === 'Interview Ready' ? 'good' : readinessLabel === 'Developing' ? 'warn' : 'low';
+
+  const improvements: string[] = [];
+  const topFiller = Object.entries(metrics.fillerBreakdown).sort((a, b) => b[1] - a[1])[0];
+
+  if (topFiller && metrics.fillerCount >= 2) {
+    improvements.push(
+      `Cut down "${topFiller[0]}" (used ${topFiller[1]}x, ${metrics.fillerCount} total fillers) by pausing silently for 1 second before starting.`
+    );
+  }
+  if (fumbles.length > 0) {
+    const silenceCount = fumbles.filter((f) => f.reason === 'silence').length;
+    const fillerFumbles = fumbles.filter((f) => f.reason === 'fillers').length;
+    improvements.push(
+      `Steady your flow: ${fumbles.length} fumble moment(s) detected (${silenceCount} long pause(s), ${fillerFumbles} filler burst(s)). Use STAR: Situation → Action → Result.`
+    );
+  }
+  if (metrics.wordsPerMinute > 0 && (metrics.wordsPerMinute < 100 || metrics.wordsPerMinute > 170)) {
+    improvements.push(
+      metrics.wordsPerMinute < 100
+        ? `Pick up your pace slightly (${metrics.wordsPerMinute} WPM vs ideal 110–160 WPM) by keeping sentences shorter.`
+        : `Slow down slightly (${metrics.wordsPerMinute} WPM vs ideal 110–160 WPM) so every key point lands clearly.`
+    );
+  }
+  if (metrics.avgAnswerWords < 25 || skippedCount > 0) {
+    improvements.push(
+      skippedCount > 0
+        ? `Avoid skipping (${skippedCount} skipped): share what you know and mention how you would learn the rest.`
+        : `Add more depth (avg ${metrics.avgAnswerWords} words/answer): aim for 35–90 words with one concrete example.`
+    );
+  }
+  if (metrics.avgKeywordCoverage < 0.45) {
+    improvements.push(
+      `Include more role-specific concepts (${Math.round(metrics.avgKeywordCoverage * 100)}% covered) — mention tools, steps, and measurable results.`
+    );
+  }
+  if (improvements.length === 0) {
+    improvements.push('Keep practising tougher follow-up questions to sharpen your storytelling under pressure.');
+  }
+
+  return {
+    readinessLabel,
+    readinessTone,
+    improvements: improvements.slice(0, 3),
+  };
+}
 
 export function countWords(text: string): number {
   const cleaned = text.trim();

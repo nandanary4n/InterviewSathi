@@ -12,6 +12,7 @@ import {
 import type { AppConfig, InterviewReport } from '../types';
 import { LockedFeature } from '../components/LockedFeature';
 import { ScoreCard } from '../components/ScoreCard';
+import { buildConversationActionPlan } from '../utils/scoring';
 
 interface ReportScreenProps {
   report: InterviewReport;
@@ -40,6 +41,20 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
 }) => {
   const isDemo = config.mode === 'demo' || report.mode === 'demo';
   const fillerEntries = Object.entries(report.metrics.fillerBreakdown).sort((a, b) => b[1] - a[1]);
+  const maxFillerCount = fillerEntries[0]?.[1] ?? 1;
+  const skippedCount = report.perQuestion.filter((q) => !q.userAnswer.trim()).length;
+  const actionPlan = buildConversationActionPlan({
+    scores: report.scores,
+    metrics: report.metrics,
+    fumbles: report.fumbles,
+    skippedCount,
+  });
+  const readinessBadgeClass =
+    actionPlan.readinessTone === 'good'
+      ? 'border-[#22C55E]/40 bg-[#22C55E]/15 text-[#22C55E]'
+      : actionPlan.readinessTone === 'warn'
+        ? 'border-[#FF9933]/40 bg-[#FF9933]/15 text-[#FF9933]'
+        : 'border-rose-400/40 bg-rose-500/15 text-rose-300';
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
@@ -143,11 +158,18 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
                 <span>Zero filler words detected. Crisp, composed delivery!</span>
               </p>
             ) : (
-              <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-200">
-                {fillerEntries.map(([word, count]) => (
-                  <span key={word} className="font-mono tabular-nums">
-                    &ldquo;{word}&rdquo; <span className="text-[#FF9933]">×{count}</span>
-                  </span>
+              <div className="space-y-2">
+                {fillerEntries.slice(0, 6).map(([word, count]) => (
+                  <div key={word} className="flex items-center gap-3 text-xs">
+                    <span className="w-24 truncate font-mono text-slate-200">&ldquo;{word}&rdquo;</span>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#131730]">
+                      <div
+                        className="h-full rounded-full bg-[#FF9933]"
+                        style={{ width: `${Math.max(12, Math.round((count / maxFillerCount) * 100))}%` }}
+                      />
+                    </div>
+                    <span className="w-8 text-right font-mono tabular-nums text-[#FF9933]">×{count}</span>
+                  </div>
                 ))}
               </div>
             )}
@@ -182,6 +204,27 @@ export const ReportScreen: React.FC<ReportScreenProps> = ({
             )}
           </div>
         </div>
+      </section>
+
+      {/* Whole-Conversation Analysis & Action Plan */}
+      <section
+        aria-label="Overall conversation analysis"
+        className="rounded-2xl border border-white/10 bg-[#171B36] p-5 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-white">Overall Conversation Analysis &amp; What to Improve</h2>
+          <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${readinessBadgeClass}`}>
+            {actionPlan.readinessLabel}
+          </span>
+        </div>
+        <ul className="space-y-2 text-sm text-slate-200">
+          {actionPlan.improvements.map((point, idx) => (
+            <li key={idx} className="flex items-start gap-2.5">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF9933]" aria-hidden="true" />
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* AI Personalised Feedback Card (Locked in Demo Mode, Unlocked in Full Mode) */}
