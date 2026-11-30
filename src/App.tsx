@@ -696,6 +696,7 @@ export default function App() {
           lastFillerCountRef.current = 0;
 
           if (recognition.isSupported && !recognition.permissionDenied) {
+            recognition.resetTranscript();
             recognition.startListening(curSession.lang);
           }
           return;
@@ -737,6 +738,7 @@ export default function App() {
           lastFillerCountRef.current = 0;
 
           if (recognition.isSupported && !recognition.permissionDenied) {
+            recognition.resetTranscript();
             recognition.startListening(curSession.lang);
           }
           return;
@@ -928,11 +930,11 @@ export default function App() {
       const submitAfterMs =
         screen === 'setup'
           ? hasPendingInterim
-            ? 2200
-            : 1500
-          : hasPendingInterim
             ? 2800
-            : 2000;
+            : 2200
+          : hasPendingInterim
+            ? 4200
+            : 3500;
 
       if (silentMs >= submitAfterMs) {
         clearInterval(interval);

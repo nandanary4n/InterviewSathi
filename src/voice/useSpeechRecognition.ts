@@ -480,6 +480,11 @@ export function useSpeechRecognition(
       if (overrideLang) {
         langRef.current = overrideLang;
       }
+      // Ensure every new listening turn starts with a clean transcript
+      transcriptEpochRef.current += 1;
+      setFinalText('');
+      setInterimText('');
+      setLastSpeechTime(null);
       shouldListenRef.current = true;
       setPermissionDenied(false);
       startInternal(overrideLang ?? langRef.current);
