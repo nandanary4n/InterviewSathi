@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import type { InterviewSession } from '../types';
 import { CaptionBar } from '../components/CaptionBar';
-import { HintCard } from '../components/HintCard';
+import { HintCard, type LiveCoachCard } from '../components/HintCard';
 import { MicOrb } from '../components/MicOrb';
 
 interface InterviewScreenProps {
@@ -23,7 +23,7 @@ interface InterviewScreenProps {
   isProcessing: boolean;
   userFinalText: string;
   userInterimText: string;
-  activeHint: string | null;
+  activeHints: LiveCoachCard[];
   isSpeechSupported: boolean;
   permissionDenied: boolean;
   speechError: string | null;
@@ -31,7 +31,7 @@ interface InterviewScreenProps {
   onMicOrbClick: () => void;
   onDone: (overrideText?: string) => void;
   onRequestHint: () => void;
-  onDismissHint: () => void;
+  onDismissHint: (id: string) => void;
   onSkip: () => void;
   onEndInterview: () => void;
   onRetryMic: () => void;
@@ -47,7 +47,7 @@ export const InterviewScreen: React.FC<InterviewScreenProps> = ({
   isProcessing,
   userFinalText,
   userInterimText,
-  activeHint,
+  activeHints,
   isSpeechSupported,
   permissionDenied,
   speechError,
@@ -153,8 +153,8 @@ export const InterviewScreen: React.FC<InterviewScreenProps> = ({
 
       {/* Bottom area: calm HintCard + CaptionBar + Action Controls */}
       <div className="space-y-3">
-        {activeHint && (
-          <HintCard hint={activeHint} lang={session.lang} onDismiss={onDismissHint} />
+        {activeHints.length > 0 && (
+          <HintCard cards={activeHints} lang={session.lang} onDismiss={onDismissHint} />
         )}
 
         <CaptionBar

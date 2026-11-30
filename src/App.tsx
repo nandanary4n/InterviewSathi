@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createBrain } from './brain/brainFactory';
+import type { LiveCoachCard } from './components/HintCard';
 import { selectNextMainQuestion, updateTopicMemory } from './brain/DemoBrain';
 import { Header } from './components/Header';
 import { SettingsModal } from './components/SettingsModal';
@@ -93,7 +94,7 @@ export default function App() {
   const [report, setReport] = useState<InterviewReport | null>(null);
   const [pastSessions, setPastSessions] = useState<InterviewReport[]>(() => loadPastSessions());
   const [isProcessing, setIsProcessing] = useState(false);
-  const [activeHint, setActiveHint] = useState<string | null>(null);
+  const [activeHints, setActiveHints] = useState<LiveCoachCard[]>([]);
 
   // Refs for timers & preventing stale closures inside voice callbacks
   const answerStartTimeRef = useRef<number>(Date.now());
@@ -250,7 +251,7 @@ export default function App() {
       recognition.stopListening();
       speech.cancel();
       setIsProcessing(true);
-      setActiveHint(null);
+      setActiveHints([]);
 
       try {
         const built = await brain.buildReport(finalSession);
@@ -314,7 +315,7 @@ export default function App() {
 
       setSession(newSession);
       setScreen('interview');
-      setActiveHint(null);
+      setActiveHints([]);
       hintsShownForQuestionRef.current = 0;
 
       const introAck = getInterviewStartAck(profile.lang);
@@ -341,9 +342,13 @@ export default function App() {
     [appendTranscript, recognition, speech, transcript]
   );
 
-  // Trigger calm fumble hint (does NOT stop mic!)
+  // Trigger calm fumble pop-up card (does NOT stop mic or interrupt interviewer!)
   const triggerHint = useCallback(
-    (reason: FumbleEvent['reason'], detail: string, customHint?: string) => {
+    (
+      reason: FumbleEvent['reason'],
+      detail: string,
+      cardSpec?: Partial<Omit<LiveCoachCard, 'id'>>
+    ) => {
       const curSession = sessionRef.current;
       if (!curSession || !curSession.currentQuestion) return;
 
@@ -352,7 +357,26 @@ export default function App() {
       }
 
       hintsShownForQuestionRef.current += 1;
-      setActiveHint(customHint ?? curSession.currentQuestion.hint);
+      const curLang = curSession.lang;
+      const defaultStarter =
+        curLang === 'hi'
+          ? 'हाँ जी, मेरे अनुभव में मैंने...'
+          : curLang === 'hinglish'
+            ? 'Haan ji, mere experience mein maine...'
+            : 'In my experience, what I focused on was...';
+
+      const card: LiveCoachCard = {
+        id: makeId('hint'),
+        kind: cardSpec?.kind ?? (reason === 'fillers' ? 'breathe' : 'starter'),
+        title: cardSpec?.title ?? (reason === 'fillers' ? 'Breathe & Relax' : 'How to Start'),
+        message: cardSpec?.message ?? curSession.currentQuestion.hint,
+        starter: cardSpec?.starter ?? defaultStarter,
+      };
+
+      setActiveHints((prev) => [...prev.slice(-1), card]);
+      setTimeout(() => {
+        setActiveHints((prev) => prev.filter((item) => item.id !== card.id));
+      }, 9000);
 
       const fumble: FumbleEvent = {
         questionId: curSession.currentQuestion.id,
@@ -565,7 +589,7 @@ export default function App() {
       setIsProcessing(true);
       recognition.stopListening();
       recognition.resetTranscript();
-      setActiveHint(null);
+      setActiveHints([]);
 
       const durationMs = Math.max(1500, Date.now() - answerStartTimeRef.current);
       if (cleaned) {
@@ -807,23 +831,40 @@ export default function App() {
         if (fillerTimestampsRef.current.length >= 2) {
           fillerTimestampsRef.current = [];
           const top = Object.entries(breakdown).sort((a, b) => b[1] - a[1])[0];
-          const baseHint = sessionRef.current?.currentQuestion?.hint ?? '';
+          const curLang = sessionRef.current?.lang ?? langRef.current;
           const specificDetail = top ? `Repeated filler "${top[0]}" (${top[1]}x)` : 'Repeated filler words while answering';
-          const customHint = top
-            ? `No pressure — pause silently instead of "${top[0]}" (${top[1]}x). ${baseHint}`
-            : undefined;
-          triggerHint('fillers', specificDetail, customHint);
+          const breatheStarter =
+            curLang === 'hi'
+              ? 'इसका मुख्य कारण यह था कि...'
+              : curLang === 'hinglish'
+                ? 'Iska main reason yeh tha ki...'
+                : 'The main thing I worked on was...';
+          triggerHint('fillers', specificDetail, {
+            kind: 'breathe',
+            title: 'Breathe & Relax',
+            message: top
+              ? `Take one calm breath — pause silently instead of "${top[0]}" (${top[1]}x).`
+              : 'Take one calm breath — a 1-second silent pause sounds confident.',
+            starter: breatheStarter,
+          });
         }
       }
 
       const repeatedPhrase = detectStumbleRepeat(combined);
       if (repeatedPhrase && hintsShownForQuestionRef.current === 0) {
-        const baseHint = sessionRef.current?.currentQuestion?.hint ?? '';
-        triggerHint(
-          'fillers',
-          `Repeated "${repeatedPhrase}" while speaking`,
-          `Take a calm breath, no rush — restart cleanly instead of repeating "${repeatedPhrase}". ${baseHint}`
-        );
+        const curLang = sessionRef.current?.lang ?? langRef.current;
+        const resetStarter =
+          curLang === 'hi'
+            ? 'सरल शब्दों में कहूँ तो...'
+            : curLang === 'hinglish'
+              ? 'Simple words mein bolun toh...'
+              : 'To put it simply, I handled...';
+        triggerHint('fillers', `Repeated "${repeatedPhrase}" while speaking`, {
+          kind: 'reset',
+          title: 'Reset Your Flow',
+          message: `No rush — drop "${repeatedPhrase}" and start a fresh short sentence.`,
+          starter: resetStarter,
+        });
       }
     }
   }, [
@@ -927,7 +968,7 @@ export default function App() {
     setTranscript([]);
     setSession(null);
     setReport(null);
-    setActiveHint(null);
+    setActiveHints([]);
     setHasChosenLanguage(false);
     setSetupTopics({});
     setSetupStep('language');
@@ -1123,7 +1164,7 @@ export default function App() {
           isProcessing={isProcessing}
           userFinalText={recognition.finalText}
           userInterimText={recognition.interimText}
-          activeHint={activeHint}
+          activeHints={activeHints}
           isSpeechSupported={recognition.isSupported}
           permissionDenied={recognition.permissionDenied}
           speechError={recognition.errorMessage}
@@ -1131,7 +1172,7 @@ export default function App() {
           onMicOrbClick={handleMicOrbClick}
           onDone={handleDoneButton}
           onRequestHint={() => triggerHint('manual_hint', 'Requested hint')}
-          onDismissHint={() => setActiveHint(null)}
+          onDismissHint={(id) => setActiveHints((prev) => prev.filter((item) => item.id !== id))}
           onSkip={() => handleInterviewAnswer('', { skipped: true })}
           onEndInterview={() => finishInterviewAndBuildReport(session)}
           onRetryMic={recognition.retryPermission}
