@@ -63,6 +63,7 @@ export interface UseSpeechRecognitionResult {
   stopListening: () => void;
   resetTranscript: () => void;
   retryPermission: () => void;
+  warmUpMic: () => void;
 }
 
 function mapRecognitionLang(lang: Language | null): string {
@@ -337,6 +338,9 @@ export function useSpeechRecognition(
           setErrorMessage('No microphone detected. Check your mic or use "Type instead".');
           return;
         }
+        if (event.error === 'network') {
+          setErrorMessage('Voice recognition needs an active internet connection. Use "Type instead" if needed.');
+        }
       };
 
       recognition.onend = () => {
@@ -389,6 +393,25 @@ export function useSpeechRecognition(
     startListening();
   }, [startListening]);
 
+  const warmUpMic = useCallback(() => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return;
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        stream.getTracks().forEach((t) => t.stop());
+        setPermissionDenied(false);
+      })
+      .catch((err: unknown) => {
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          setPermissionDenied(true);
+          setErrorMessage(
+            'Microphone access was blocked. Allow microphone permission to speak, or tap "Type instead".'
+          );
+        }
+      });
+  }, []);
+
   useEffect(() => {
     return () => {
       stopListening();
@@ -408,5 +431,6 @@ export function useSpeechRecognition(
     stopListening,
     resetTranscript,
     retryPermission,
+    warmUpMic,
   };
 }

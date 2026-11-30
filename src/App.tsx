@@ -966,6 +966,7 @@ export default function App() {
 
   const startSetupFlow = useCallback(async () => {
     speech.unlockAudio();
+    recognition.warmUpMic();
     setTranscript([]);
     setSession(null);
     setReport(null);
@@ -975,7 +976,7 @@ export default function App() {
     setSetupStep('language');
     setScreen('setup');
     await speakAndListen(GREETING_PROMPT, 'hinglish', { listenAfter: true, voiceId: 'greeting' });
-  }, [speakAndListen]);
+  }, [recognition, speakAndListen, speech]);
 
   // Optional ?autostart=1 support for quick verification
   const autoStartedRef = useRef(false);
