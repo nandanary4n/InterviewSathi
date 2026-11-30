@@ -346,12 +346,19 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
         persistentAudioRef.current = new Audio();
       }
       const audio = persistentAudioRef.current;
+      // Do not interrupt if real speech audio has already started on this element
+      if (audioRef.current === audio && audio.src && !audio.src.startsWith('data:audio/wav')) {
+        audioUnlockedRef.current = true;
+        return;
+      }
       audio.src = SILENT_WAV_DATA_URI;
       audio.muted = true;
       const p = audio.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          audio.pause();
+          if (audio.src.startsWith('data:audio/wav')) {
+            audio.pause();
+          }
           audio.muted = false;
           audioUnlockedRef.current = true;
         }).catch(() => {
@@ -512,6 +519,7 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
 
         let started = false;
         let settled = false;
+        let maxDurationTimer: ReturnType<typeof setTimeout> | null = null;
 
         const finish = (ok: boolean) => {
           if (settled) return;
@@ -519,6 +527,10 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
           if (fallbackTimerRef.current) {
             clearTimeout(fallbackTimerRef.current);
             fallbackTimerRef.current = null;
+          }
+          if (maxDurationTimer) {
+            clearTimeout(maxDurationTimer);
+            maxDurationTimer = null;
           }
           if (activeCancelRef.current === cancelThis) {
             activeCancelRef.current = null;
@@ -581,6 +593,18 @@ export function useSpeech(options?: UseSpeechOptions): UseSpeechResult {
             finish(true);
           }
         }, 2000);
+
+        // Hard cap so hung Chrome speechSynthesis never locks isSpeaking forever
+        maxDurationTimer = setTimeout(() => {
+          if (!settled) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch {
+              // ignore
+            }
+            finish(true);
+          }
+        }, 15000);
       });
     },
     []
