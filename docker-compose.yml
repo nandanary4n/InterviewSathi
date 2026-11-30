@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - FORCE_DEMO_MODE=${FORCE_DEMO_MODE:-false}
+      - AI_RATE_LIMIT_PER_MINUTE=${AI_RATE_LIMIT_PER_MINUTE:-20}
+      - AI_DAILY_LIMIT=${AI_DAILY_LIMIT:-500}
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - SARVAM_STT_MODEL=${SARVAM_STT_MODEL:-saaras:v3}
+      - SARVAM_STT_REALTIME_MODEL=${SARVAM_STT_REALTIME_MODEL:-saaras:v3-realtime}
+      - SARVAM_TTS_MODEL=${SARVAM_TTS_MODEL:-bulbul:v3}
+      - SARVAM_TTS_SPEAKER=${SARVAM_TTS_SPEAKER:-priya}
+      - SARVAM_LLM_MODEL=${SARVAM_LLM_MODEL:-sarvam-105b-conversations}
+    restart: unless-stopped

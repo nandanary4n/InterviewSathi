@@ -1,0 +1,398 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Language } from '../types';
+
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+  confidence: number;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  length: number;
+  [index: number]: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionResultListLike {
+  length: number;
+  [index: number]: SpeechRecognitionResultLike;
+}
+
+interface SpeechRecognitionEventLike extends Event {
+  resultIndex: number;
+  results: SpeechRecognitionResultListLike;
+}
+
+interface SpeechRecognitionErrorEventLike extends Event {
+  error: string;
+  message?: string;
+}
+
+interface SpeechRecognitionInstance extends EventTarget {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  maxAlternatives: number;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  onstart: ((this: SpeechRecognitionInstance, ev: Event) => void) | null;
+  onresult: ((this: SpeechRecognitionInstance, ev: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((this: SpeechRecognitionInstance, ev: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: ((this: SpeechRecognitionInstance, ev: Event) => void) | null;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+
+declare global {
+  interface Window {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  }
+}
+
+export interface UseSpeechRecognitionResult {
+  interimText: string;
+  finalText: string;
+  isListening: boolean;
+  lastSpeechTime: number | null;
+  isSupported: boolean;
+  permissionDenied: boolean;
+  errorMessage: string | null;
+  startListening: (overrideLang?: Language) => void;
+  stopListening: () => void;
+  resetTranscript: () => void;
+  retryPermission: () => void;
+}
+
+function mapRecognitionLang(lang: Language | null): string {
+  if (lang === 'hi') return 'hi-IN';
+  return 'en-IN';
+}
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  const arrayBuffer = await blob.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+export function useSpeechRecognition(
+  lang: Language | null,
+  onSpeechDetected?: () => void,
+  options?: { sarvamSttEnabled?: boolean; preferSarvamStt?: boolean }
+): UseSpeechRecognitionResult {
+  const sarvamSttEnabled = Boolean(options?.sarvamSttEnabled);
+  const preferSarvamStt = Boolean(options?.preferSarvamStt);
+
+  const [interimText, setInterimText] = useState('');
+  const [finalText, setFinalText] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [lastSpeechTime, setLastSpeechTime] = useState<number | null>(null);
+  const [permissionDenied, setPermissionDenied] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const hasWebSpeech =
+    typeof window !== 'undefined' &&
+    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const hasMediaRecorder =
+    typeof window !== 'undefined' &&
+    typeof navigator !== 'undefined' &&
+    typeof navigator.mediaDevices?.getUserMedia === 'function' &&
+    typeof window.MediaRecorder === 'function';
+
+  // Supported if Web Speech API exists OR Sarvam Saaras v3 STT can record via MediaRecorder
+  const isSupported = hasWebSpeech || (sarvamSttEnabled && hasMediaRecorder);
+
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const shouldListenRef = useRef(false);
+  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const langRef = useRef<Language | null>(lang);
+  const onSpeechDetectedRef = useRef(onSpeechDetected);
+
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    onSpeechDetectedRef.current = onSpeechDetected;
+  }, [onSpeechDetected]);
+
+  useEffect(() => {
+    if (!isSupported) {
+      setErrorMessage('Voice works best in Google Chrome or Microsoft Edge');
+    } else {
+      setErrorMessage((prev) =>
+        prev === 'Voice works best in Google Chrome or Microsoft Edge' ? null : prev
+      );
+    }
+  }, [isSupported]);
+
+  const clearRestartTimer = () => {
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+  };
+
+  const stopMediaRecorder = useCallback(async (transcribeOnStop: boolean) => {
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+
+    if (recorder && recorder.state !== 'inactive') {
+      await new Promise<void>((resolve) => {
+        recorder.onstop = () => resolve();
+        try {
+          recorder.stop();
+        } catch {
+          resolve();
+        }
+      });
+    }
+
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+
+    if (transcribeOnStop && audioChunksRef.current.length > 0) {
+      const chunks = audioChunksRef.current;
+      audioChunksRef.current = [];
+      const mimeType = chunks[0]?.type || 'audio/webm';
+      const blob = new Blob(chunks, { type: mimeType });
+      if (blob.size > 400) {
+        try {
+          setInterimText('Transcribing with Sarvam Saaras…');
+          const audioBase64 = await blobToBase64(blob);
+          const res = await fetch('/api/sarvam/stt', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              audioBase64,
+              mimeType,
+              lang: langRef.current ?? 'hinglish',
+            }),
+          });
+          if (res.ok) {
+            const data = (await res.json()) as { transcript?: string };
+            if (data.transcript?.trim()) {
+              setFinalText((prev) => `${prev ? `${prev} ` : ''}${data.transcript!.trim()}`.trim());
+              setLastSpeechTime(Date.now());
+              onSpeechDetectedRef.current?.();
+            }
+          }
+        } catch {
+          // Graceful fallback — user can retry or use Type instead
+        } finally {
+          setInterimText('');
+        }
+      }
+    } else {
+      audioChunksRef.current = [];
+    }
+  }, []);
+
+  const stopListening = useCallback(() => {
+    shouldListenRef.current = false;
+    clearRestartTimer();
+    const rec = recognitionRef.current;
+    if (rec) {
+      recognitionRef.current = null;
+      try {
+        rec.onend = null;
+        rec.onerror = null;
+        rec.onresult = null;
+        rec.stop();
+      } catch {
+        // Ignore stop race conditions
+      }
+    }
+    if (mediaRecorderRef.current) {
+      void stopMediaRecorder(true);
+    }
+    setIsListening(false);
+    setInterimText('');
+  }, [stopMediaRecorder]);
+
+  const resetTranscript = useCallback(() => {
+    setFinalText('');
+    setInterimText('');
+    setLastSpeechTime(null);
+  }, []);
+
+  const startSarvamRecorder = useCallback(async () => {
+    if (!hasMediaRecorder) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      audioChunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) {
+          audioChunksRef.current.push(ev.data);
+          setLastSpeechTime(Date.now());
+          onSpeechDetectedRef.current?.();
+        }
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start(1000);
+      setIsListening(true);
+      setPermissionDenied(false);
+      setErrorMessage(null);
+    } catch {
+      shouldListenRef.current = false;
+      setPermissionDenied(true);
+      setIsListening(false);
+      setErrorMessage(
+        'Microphone access was blocked. Allow microphone permission to speak, or tap "Type instead".'
+      );
+    }
+  }, [hasMediaRecorder]);
+
+  const startInternal = useCallback(
+    (targetLang: Language | null) => {
+      if (!isSupported) {
+        setErrorMessage('Voice works best in Google Chrome or Microsoft Edge');
+        return;
+      }
+
+      // Use Sarvam Saaras v3 MediaRecorder when Web Speech API is unavailable OR user explicitly prefers Saaras v3
+      if (sarvamSttEnabled && hasMediaRecorder && (!hasWebSpeech || preferSarvamStt)) {
+        void startSarvamRecorder();
+        return;
+      }
+
+      const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Ctor) return;
+
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.onend = null;
+          recognitionRef.current.abort();
+        } catch {
+          // ignore
+        }
+        recognitionRef.current = null;
+      }
+
+      const recognition = new Ctor();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.lang = mapRecognitionLang(targetLang);
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setPermissionDenied(false);
+        setErrorMessage(null);
+      };
+
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
+        let nextInterim = '';
+        let newlyFinal = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const result = event.results[i];
+          const transcript = result[0]?.transcript ?? '';
+          if (result.isFinal) {
+            newlyFinal += `${transcript} `;
+          } else {
+            nextInterim += transcript;
+          }
+        }
+
+        const now = Date.now();
+        if (newlyFinal.trim() || nextInterim.trim()) {
+          setLastSpeechTime(now);
+          onSpeechDetectedRef.current?.();
+        }
+
+        if (newlyFinal.trim()) {
+          setFinalText((prev) => `${prev ? `${prev} ` : ''}${newlyFinal.trim()}`.trim());
+        }
+        setInterimText(nextInterim.trim());
+      };
+
+      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          shouldListenRef.current = false;
+          setPermissionDenied(true);
+          setIsListening(false);
+          setErrorMessage(
+            'Microphone access was blocked. Allow microphone permission to speak, or tap "Type instead".'
+          );
+          return;
+        }
+        if (event.error === 'audio-capture') {
+          shouldListenRef.current = false;
+          setIsListening(false);
+          setErrorMessage('No microphone detected. Check your mic or use "Type instead".');
+          return;
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        setInterimText('');
+        if (shouldListenRef.current) {
+          clearRestartTimer();
+          restartTimerRef.current = setTimeout(() => {
+            if (shouldListenRef.current) {
+              startInternal(langRef.current);
+            }
+          }, 220);
+        }
+      };
+
+      recognitionRef.current = recognition;
+      try {
+        recognition.start();
+      } catch {
+        // Already started or blocked
+      }
+    },
+    [hasMediaRecorder, hasWebSpeech, isSupported, preferSarvamStt, sarvamSttEnabled, startSarvamRecorder]
+  );
+
+  const startListening = useCallback(
+    (overrideLang?: Language) => {
+      if (!isSupported) return;
+      shouldListenRef.current = true;
+      setPermissionDenied(false);
+      startInternal(overrideLang ?? langRef.current);
+    },
+    [isSupported, startInternal]
+  );
+
+  const retryPermission = useCallback(() => {
+    setPermissionDenied(false);
+    setErrorMessage(null);
+    startListening();
+  }, [startListening]);
+
+  useEffect(() => {
+    return () => {
+      stopListening();
+    };
+  }, [stopListening]);
+
+  return {
+    interimText,
+    finalText,
+    isListening,
+    lastSpeechTime,
+    isSupported,
+    permissionDenied,
+    errorMessage,
+    startListening,
+    stopListening,
+    resetTranscript,
+    retryPermission,
+  };
+}

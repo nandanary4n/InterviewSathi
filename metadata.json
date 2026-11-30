@@ -1,0 +1,6 @@
+{
+  "name": "Interview Saathi",
+  "description": "Voice-first AI interview coach for Indian students and job seekers in English, Hindi, and Hinglish.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

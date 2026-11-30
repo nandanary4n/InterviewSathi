@@ -1,0 +1,357 @@
+Build a complete, production-ready full-stack web app called "Interview Saathi" — a voice-first AI interview coach for Indian students and job seekers. Theme: Education (skilling and employability for Bharat). This is a hackathon prototype. Judges will run it with `docker compose up` WITHOUT any API keys, so the keyless Demo Mode must work fully and feel conversational. Our public live site will run the SAME code with an API key set on the server.
+
+=====================================================
+1. CORE IDEA
+=====================================================
+Users practise job interviews entirely by speaking. The app greets them, sets everything up through voice conversation (no forms, no login), runs a short mock interview that adapts to what they say, shows live captions for both the interviewer and the user, shows quiet hints when the user fumbles, and gives a spoken + visual feedback report in the user's chosen language (English, Hindi, or Hinglish).
+
+Voice-first rule: every step must be completable by voice alone. Typing exists only as a small "Type instead" fallback link.
+
+=====================================================
+2. TECH STACK (STRICT)
+=====================================================
+- Frontend: React + TypeScript + Vite + Tailwind CSS + Lucide icons.
+- Backend: Node.js 20 + Express + TypeScript (tsx in dev, compiled JS in production).
+- ONE server on port 3000 (bind 0.0.0.0) serving both API routes and the built frontend (static files with SPA fallback). In development, Vite runs as middleware inside Express.
+- AI (Full Mode only): Google Gemini via the official @google/genai SDK, called ONLY from the server.
+- Voice in both modes: Browser Web Speech API — SpeechRecognition (speech-to-text) and speechSynthesis (text-to-speech).
+- NEVER put any API key in frontend code or in the Vite bundle. Do not use process.env.API_KEY or GEMINI_API_KEY in browser code. All AI calls go through Express routes under /api/ai/.
+
+=====================================================
+3. MODE SYSTEM (CRITICAL)
+=====================================================
+Create server/config.ts:
+- Read GEMINI_API_KEY, GEMINI_MODEL (default "gemini-2.5-flash"), FORCE_DEMO_MODE, AI_RATE_LIMIT_PER_MINUTE (default 20), AI_DAILY_LIMIT (default 500), PORT (default 3000).
+- mode = "full" if GEMINI_API_KEY is non-empty AND FORCE_DEMO_MODE is not "true"; otherwise mode = "demo".
+- Log on startup: "Interview Saathi running in DEMO mode (no GEMINI_API_KEY)" or "running in FULL AI mode".
+
+GET /api/config returns:
+{ mode: "demo" | "full",
+  aiFeatures: boolean,
+  reason: "API_KEY_REQUIRED" | "FORCED_DEMO" | null,
+  languages: ["en","hi","hinglish"],
+  comingSoon: ["Tamil","Telugu","Bengali","Marathi","Kannada","Gujarati"] }
+
+Frontend brain layer (src/brain/):
+  interface InterviewBrain {
+    parseSetup(step, transcript, lang): Promise<SetupResult>
+    nextTurn(session, lastAnswer): Promise<{ ack: string, followUp: string | null, nextQuestion: Question | null }>
+    buildReport(session): Promise<Report>
+  }
+  - DemoBrain.ts: rule-based, uses the tagged question bank (section 9). No network, no AI.
+  - AIBrain.ts: calls /api/ai/* endpoints. On ANY failure, a 429/503 response, or a timeout over 8 seconds, it falls back to DemoBrain for that step and shows a small toast ("AI unavailable — continuing in Demo Mode"). The flow must never break.
+  - brainFactory.ts: picks DemoBrain or AIBrain from /api/config.
+
+=====================================================
+4. "API KEY REQUIRED" BEHAVIOUR (Demo Mode UI)
+=====================================================
+When mode = "demo":
+- Show a dismissible top banner: "Demo Mode — running without AI. Add GEMINI_API_KEY to .env to unlock full AI conversations."
+- Header mode badge: grey "DEMO" (vs saffron "AI" in full mode).
+- AI-only features are visible but locked, with a lock icon and the label "API key required":
+   • "AI personalised feedback" card on the report
+   • "AI better answers written for you"
+   • "Smart dynamic follow-ups" toggle in settings
+   • "Resume-based questions" (coming soon)
+  Tapping a locked item shows a toast: "This feature needs GEMINI_API_KEY. See README → Enable full AI mode."
+- The core flow (greeting → setup → interview → report) MUST still work fully in demo mode.
+Server: all /api/ai/* routes return HTTP 503 { error: "API_KEY_REQUIRED", message: "GEMINI_API_KEY not set" } in demo mode.
+
+=====================================================
+5. VOICE ENGINE (both modes) — src/voice/
+=====================================================
+Speech-to-text (useSpeechRecognition hook):
+- window.SpeechRecognition || window.webkitSpeechRecognition, continuous = true, interimResults = true.
+- Language: en-IN for English and Hinglish, hi-IN for Hindi. Before a language is chosen, use en-IN and also match Devanagari words.
+- Auto-restart when Chrome stops after silence, while listening is active.
+- Expose: interimText, finalText, isListening, lastSpeechTime.
+- If unsupported: show "Voice works best in Google Chrome or Microsoft Edge" and enable typing fallback.
+- If mic permission is denied: friendly message + retry button.
+
+Text-to-speech (useSpeech hook):
+- speechSynthesis. "en" and "hinglish" → en-IN voice (fallback any English). "hi" → hi-IN voice (fallback en-IN). Hinglish text uses Roman script; Hindi uses Devanagari.
+- Use the utterance "boundary" event to track the currently spoken word index for live captions (fallback: show full text at once if boundary events are not supported).
+- Pause recognition while speaking so the app doesn't hear itself. If the user taps the mic or speech is detected, cancel speaking immediately (barge-in).
+
+Turn-taking:
+- An answer ends when the user says a done-phrase ("done", "that's it", "finished", "bas", "ho gaya", "बस", "हो गया") OR taps "Done" OR is silent for 7 seconds after having spoken.
+
+Global voice commands (every step, en/hi/hinglish):
+- Repeat: "repeat", "again", "dobara", "phir se", "दोबारा"
+- Skip: "skip", "next question", "agla sawal", "अगला"
+- Hint: "hint", "help", "madad", "मदद"
+- Stop: "stop interview", "end interview", "khatam", "band karo", "खत्म"
+
+=====================================================
+6. LIVE CAPTIONS (both sides) — src/components/CaptionBar.tsx
+=====================================================
+- A subtitle-style caption bar fixed above the bottom controls, always visible during setup and interview.
+- Each caption line has a small label chip:
+   • "Saathi" (saffron chip, robot/mic icon) — what the AI interviewer is saying. Show the full sentence; highlight the word currently being spoken using boundary events.
+   • "You" (blue chip, user icon) — what the user is saying. Interim words in light grey italic, final words in white.
+- Show at most 2 lines at once (the latest Saathi line and the latest You line), with smooth fade transitions.
+- A "Transcript" button opens a scrollable side panel (bottom sheet on mobile) with the full conversation history, each line labelled Saathi / You with a timestamp.
+- Captions are always on by default (accessibility); a "CC" toggle can hide the bar.
+- Captions must work identically in demo and full mode.
+
+=====================================================
+7. CONVERSATION FLOW (all by voice, no login)
+=====================================================
+Step 0 — Welcome screen: big glowing mic orb + one button "Tap to start" (browsers need one tap to enable audio). After that, everything is voice.
+
+Step 1 — Greeting + language:
+Saathi says: "Namaste! Main Interview Saathi hoon, aapka interview practice partner. Aap kis language mein baat karna chahenge — English, Hindi, ya Hinglish?"
+Parse: "english" → en; "hindi"/"हिंदी" → hi; "hinglish"/"dono"/"mix"/"mixed" → hinglish. Devanagari reply with no keyword → hi. Unclear → hinglish (say so).
+
+Step 2 — Explain the process (in chosen language), then continue automatically.
+Hinglish: "Bahut badhiya! Pehle main aapke baare mein thoda jaanunga, phir 5 sawaalon ka ek chhota mock interview hoga. Agar aap atak jaayein, toh screen pe hint aayega. Aakhir mein aapko apni report milegi."
+(Write equivalents for en and hi.)
+
+Step 3 — Name:
+Ask "Aapka naam kya hai?" (localized). Patterns: "my name is X", "I am X", "I'm X", "this is X", "mera naam X hai", "naam X hai", "मेरा नाम X है". Else, if 1–3 words, use the first word. Capitalize. Fallback "Friend".
+
+Step 4 — Role, experience and interests (one question):
+Ask: "Aap kis job ke liye practice karna chahte ho? Aur kya aap fresher ho ya experienced? Apni skills ya interest bhi bata sakte ho."
+Parse track:
+  TECH keywords: developer, engineer, software, coding, programmer, python, java, javascript, react, web, frontend, backend, full stack, data, analyst, sql, AI, ML, machine learning, IT, tech, computer, tester, QA, devops, cloud
+  NON-TECH keywords: sales, marketing, customer, support, service, BPO, call center, telecaller, HR, retail, store, shop, bank, banking, operations, delivery, business, receptionist, admin, office, front desk
+  Both/none → ask once "Technical role hai ya non-technical?"; still unclear → nontech.
+Role title from first matched keyword ("python" → "Python Developer", "react"/"web" → "Web Developer", "data"/"sql" → "Data Analyst", "ml"/"ai" → "AI/ML Engineer", "sales" → "Sales Executive", "bpo"/"call center"/"customer" → "Customer Support Executive", "bank" → "Banking Associate", "retail"/"store" → "Retail Associate", "hr" → "HR Executive"; default "Software Developer" or "Customer Service Executive").
+Level: fresher/student/final year/graduate/pass out/naya/abhi pass → Fresher; experience/experienced/"X years"/saal → Experienced; default Fresher.
+Add ALL meaningful words from this answer to the session's topicMemory (section 8).
+
+Step 5 — Confirm:
+Show editable chips: Name • Role • Track • Level • Language. Tap a chip to change it by voice or tap.
+Saathi: "Toh [Name], aap [Role] ke liye [Level] interview practice karoge. Shuru karein?"
+Yes: yes, yeah, ok, okay, sure, start, haan, ha, han, haanji, theek hai, chalo, shuru, हाँ, ठीक. No: no, nahi, wait, ruko, नहीं → ask what to change.
+
+Step 6 — Interview (5 main questions + up to 1 follow-up each):
+Order: C1 opening → 3 track questions chosen by RELEVANCE (section 8) → 1 closing common question (C2–C6, choose by relevance too).
+Questions are asked in English (real interviews are English). Acknowledgements, hints and coaching use the chosen language.
+Screen: question card, counter "2 / 5", mic orb, waveform, CaptionBar, buttons Done / Hint / Skip / End, Transcript button.
+
+Step 7 — Report (section 11). Saathi speaks a short summary in the chosen language. Buttons: "Practice again" (voice: "again", "phir se") and "Change role".
+
+=====================================================
+8. DEMO BRAIN — CONTEXT-AWARE CONVERSATION (src/brain/DemoBrain.ts)
+=====================================================
+Goal: even without AI, the interview must feel like it is listening and responding to the user.
+
+8.1 Topic memory
+- Keep session.topicMemory: a map of normalized keyword → count, built from the role answer and every user answer.
+- Normalize: lowercase, remove punctuation, map Hinglish/Hindi synonyms to English tags, e.g.:
+  "grahak"/"ग्राहक" → customer, "bechna"/"selling" → sales, "team mein" → teamwork, "galti" → mistake, "database" → sql, "machine learning" → ml, "website" → web.
+
+8.2 Relevance-based question selection
+- Every question has tags (section 9).
+- For the next main question, score each unused question in the user's track:
+  score = sum of topicMemory counts for each matching tag + small random value (0–0.5) to avoid identical runs.
+- Pick the highest score. If all scores are 0, pick randomly from the track.
+- Never repeat a question in a session.
+
+8.3 Follow-up rules (max ONE follow-up per main question), checked in order:
+1. "don't know", "no idea", "pata nahi", "nahi pata", "मालूम नहीं", "पता नहीं" → encouragement ("Koi baat nahi! Real interview mein jo pata hai woh confidently batao, aur seekhne ki willingness dikhao.") → next question.
+2. User mentions a technology/topic that matches another unused question's tags (python, sql, react, git, api, ml, oop, customer, sales, bank, teamwork) → reference their words: "You mentioned [topic]. " + that question's text, and mark it used (counts as the follow-up).
+3. Answer < 15 words → "Can you explain that a little more, with an example?"
+4. Mentions project, internship, college, company, team → "What was the biggest challenge there, and how did you handle it?"
+5. Keyword coverage < 30% → the question's own followUp.
+6. Otherwise no follow-up.
+
+8.4 Acknowledgements before the next question (random, chosen language), optionally echoing the user's topic:
+  en: "Good.", "Nice, thank you.", "Got it.", "That's a fair point.", "Interesting — thanks for the [topic] example."
+  hinglish: "Achha, samajh gaya.", "Badhiya!", "Theek hai, aage badhte hain.", "Nice, [topic] wala example achha tha."
+  hi: "अच्छा, समझ गया।", "बढ़िया!", "ठीक है, आगे बढ़ते हैं।"
+
+=====================================================
+9. QUESTION BANK (src/data/questionBank.ts)
+=====================================================
+Type: { id, track: "common"|"tech"|"nontech", text, tags: string[], keywords: string[], followUp, hint, sampleAnswer }
+(tags = topics used for relevance selection; keywords = expected answer words used for scoring.)
+
+COMMON
+C1 "Tell me about yourself." | tags: intro | keywords: name, studied, degree, college, skills, project, experience, goal, interested | followUp: "What are you most proud of so far?" | hint: "Who you are → what you studied → one skill or project → your goal." | sample: "I'm Riya, a BCA graduate from Indore. I enjoy solving problems and recently built a small attendance app with my team. I'm looking for a role where I can learn and grow."
+C2 "Why do you want this role?" | tags: motivation, career | keywords: interest, skills, learn, grow, company, passion, enjoy | followUp: "What do you know about the work in this role?" | hint: "Connect your interest + one skill + what you want to learn." | sample: "I enjoy working with people and solving problems, and this role lets me use my communication skills while learning how a real business works."
+C3 "What are your strengths, and one weakness?" | tags: self, strength, weakness | keywords: strength, weakness, improve, example, working on | followUp: "How are you working on that weakness?" | hint: "One strength with an example, and a real weakness you are improving." | sample: "My strength is staying calm under pressure, like during our final project deadline. My weakness is public speaking, so I practise presenting every week."
+C4 "Tell me about a time you faced a challenge and how you handled it." | tags: challenge, project, teamwork, mistake | keywords: situation, problem, action, result, learned, solved | followUp: "What would you do differently next time?" | hint: "Use STAR: Situation, Task, Action, Result." | sample: "In my final-year project our database crashed a week before submission. I restored the backup, rewrote the queries, and we submitted on time. I learned to back up daily."
+C5 "Where do you see yourself in three years?" | tags: career, growth, goal | keywords: learn, grow, skills, responsibility, lead, expert | followUp: "What skills will you build to get there?" | hint: "Show ambition linked to this job." | sample: "I see myself as a skilled professional in this field, handling bigger responsibilities and guiding new team members."
+C6 "Do you have any questions for us?" | tags: closing | keywords: team, learn, training, role, growth, expect | followUp: "What would you like to know about the team?" | hint: "Always ask one question — about the team, training, or expectations." | sample: "What does success look like in the first three months in this role?"
+
+TECH
+T1 "Explain one project you built. What was your role in it?" | tags: project, teamwork, web, python, ml | keywords: built, project, role, problem, used, technology, result, team | followUp: "What was the hardest technical part?" | hint: "Problem → what you built → your role → tech used → result." | sample: "I built a library management web app using React and Node. I handled the backend APIs and database. It reduced manual entry for our college library."
+T2 "What is object-oriented programming? Explain its four pillars." | tags: oop, java, python, programming | keywords: class, object, encapsulation, inheritance, polymorphism, abstraction | followUp: "Can you give a real-life example of inheritance?" | hint: "Start with class and object, then name the four pillars." | sample: "OOP organizes code into classes and objects. Its four pillars are encapsulation, abstraction, inheritance and polymorphism."
+T3 "What is the difference between SQL and NoSQL databases?" | tags: sql, database, data, backend | keywords: table, schema, relational, rows, document, flexible, scalable, joins | followUp: "When would you choose NoSQL?" | hint: "Compare structure, schema, and when to use each." | sample: "SQL databases store data in tables with a fixed schema and support joins. NoSQL databases are flexible, like documents, and scale easily for large or changing data."
+T4 "What happens when you type a website address in the browser and press Enter?" | tags: web, networking, frontend, backend | keywords: dns, ip, server, request, http, https, response, render | followUp: "What is the role of DNS here?" | hint: "DNS → server → request → response → page shows." | sample: "The browser finds the server's IP through DNS, sends an HTTP request, the server sends back a response, and the browser renders the page."
+T5 "What is the difference between a process and a thread?" | tags: os, programming, java | keywords: memory, process, thread, independent, shared, lightweight, context | followUp: "Why are threads faster to create?" | hint: "Process = separate memory; threads share memory inside a process." | sample: "A process is an independent program with its own memory. Threads run inside a process and share its memory, so they are lighter."
+T6 "What is an API? Give an example." | tags: api, web, backend, project | keywords: request, response, endpoint, json, client, server, data | followUp: "How did you use an API in a project?" | hint: "Define it simply, then give one real example." | sample: "An API lets two software systems talk. For example, a weather app sends a request to a weather API and gets JSON data back."
+T7 "How would you find and fix a bug that happens only sometimes?" | tags: debugging, testing, programming | keywords: logs, reproduce, debug, test, isolate, steps | followUp: "Which debugging tools have you used?" | hint: "Reproduce → check logs → isolate → fix → test." | sample: "I would try to reproduce it, add logs, narrow down the cause step by step, fix it, and add a test so it doesn't come back."
+T8 "What is time complexity? What is the time complexity of binary search?" | tags: dsa, algorithms, programming | keywords: input, big o, growth, log n, sorted, half | followUp: "Why must the array be sorted?" | hint: "Growth with input size; binary search is O(log n)." | sample: "Time complexity shows how running time grows with input size. Binary search is O(log n) because it halves a sorted list each step."
+T9 "What is Git and why do teams use it?" | tags: git, teamwork, tools | keywords: version control, commit, branch, merge, history, collaborate | followUp: "What is a merge conflict?" | hint: "Version control + teamwork + branches." | sample: "Git is a version control system. Teams use it to track changes, work on branches in parallel, and merge their work safely."
+T10 "Explain machine learning in simple words, with a real example." | tags: ml, ai, data, python | keywords: data, pattern, train, model, predict, learn | followUp: "What is the difference between training and testing data?" | hint: "Learns patterns from data to predict — give an everyday example." | sample: "Machine learning lets computers learn patterns from data and make predictions, like spam filters learning which emails are spam."
+T11 "What is React, and why do developers use components?" | tags: react, web, frontend, javascript | keywords: library, component, reusable, ui, state, props, virtual dom | followUp: "What is the difference between state and props?" | hint: "React = UI library; components = reusable building blocks." | sample: "React is a JavaScript library for building user interfaces. Components are reusable pieces of UI that manage their own state, which keeps code organized."
+T12 "Why is Python popular? Name a few things you have done with it." | tags: python, programming, data, ml | keywords: simple, readable, libraries, pandas, automation, data, script | followUp: "What is the difference between a list and a tuple?" | hint: "Simple syntax + huge libraries + your own example." | sample: "Python is simple to read and has powerful libraries like pandas and scikit-learn. I used it for data cleaning and a small prediction project."
+T13 "How would you analyse sales data to find why sales dropped last month?" | tags: data, sql, analysis, excel | keywords: data, compare, trend, filter, region, product, chart, cause | followUp: "Which tool would you use — Excel, SQL or Python?" | hint: "Compare periods → break down by product/region → find the cause → visualize." | sample: "I would compare this month with last month, break sales down by product and region, find where the drop happened, and show it in a simple chart."
+
+NON-TECH
+N1 "A customer says your product is too expensive. How do you respond?" | tags: sales, customer, negotiation | keywords: value, benefit, listen, understand, offer, compare, quality | followUp: "What if they still say no?" | hint: "Listen first, then explain value, not just price." | sample: "I would understand their need, explain the benefits and long-term value, and if possible suggest a plan that fits their budget."
+N2 "A customer is angry about a late delivery. What will you say?" | tags: customer, support, complaint, delivery | keywords: sorry, apologize, listen, understand, solution, update, follow up | followUp: "How would you make sure it doesn't happen again?" | hint: "Apologize → listen → give a clear solution and timeline." | sample: "I'd apologize sincerely, listen fully, check the order status, give a clear delivery update, and follow up until it reaches them."
+N3 "Sell me this pen." | tags: sales, persuasion | keywords: need, ask, benefit, feature, use, buy | followUp: "What question would you ask the customer first?" | hint: "Ask about their need first, then sell the benefit." | sample: "May I ask when you last needed a pen urgently? This pen writes smoothly, never leaks, and fits in your pocket, so you're always ready."
+N4 "How do you handle a sales target that feels too hard?" | tags: sales, target, pressure | keywords: plan, daily, break, track, effort, follow up | followUp: "Tell me about a target you achieved." | hint: "Break the big target into small daily goals." | sample: "I break the target into daily goals, track my progress, focus on the best leads, and ask seniors for tips when I'm behind."
+N5 "Tell me about a time you worked in a team. What was your role?" | tags: teamwork, college, project | keywords: team, role, helped, together, result, responsibility | followUp: "Was there any disagreement? How was it solved?" | hint: "Say clearly what YOU did and the result." | sample: "In a college fest our team managed registrations. I handled the help desk and we registered over 300 participants smoothly."
+N6 "How would you explain a new product to someone who is not comfortable with technology?" | tags: customer, communication, support | keywords: simple, example, step, patience, language, show | followUp: "How would you check that they understood?" | hint: "Simple words, one step at a time, show don't tell." | sample: "I'd use simple words in their language, show one step at a time, give a daily-life example, and let them try it themselves."
+N7 "What would you do if you made a mistake that affected a customer?" | tags: mistake, customer, responsibility | keywords: accept, inform, fix, sorry, learn, responsibility | followUp: "How would you inform your manager?" | hint: "Own it → inform → fix → learn." | sample: "I would accept the mistake, inform my manager, apologize to the customer, fix it quickly, and make sure it doesn't happen again."
+N8 "How do you manage your time when you have many tasks?" | tags: time, pressure, operations | keywords: priority, list, plan, urgent, deadline, schedule | followUp: "What do you do when two tasks are urgent?" | hint: "List, priorities, deadlines." | sample: "I make a list every morning, sort tasks by urgency and importance, and finish the most important ones first."
+N9 "Why should we hire you?" | tags: self, motivation | keywords: skill, experience, hardworking, example, value, learn | followUp: "What makes you different from other candidates?" | hint: "Two strengths + proof + how they help the company." | sample: "I communicate clearly, learn fast, and stay calm with customers, as I did during my internship, so I can contribute quickly."
+N10 "How would you help a customer who speaks a different language than you?" | tags: customer, communication, language | keywords: patience, simple, words, help, translate, gesture, colleague | followUp: "Which languages are you comfortable in?" | hint: "Patience, simple words, find help if needed." | sample: "I'd stay patient, use simple words and gestures, and if needed ask a colleague who speaks their language."
+N11 "A bank customer wants to open an account but has no documents with them. What will you do?" | tags: bank, banking, customer, process | keywords: documents, explain, list, kyc, visit, help, alternative | followUp: "How would you explain KYC in simple words?" | hint: "Stay polite, explain required documents clearly, give next steps." | sample: "I'd politely explain the KYC documents needed, give them a written list, tell them the timings, and help them complete it quickly on the next visit."
+N12 "A customer in your store can't find what they want. How do you help?" | tags: retail, store, customer, sales | keywords: ask, need, show, alternative, suggest, help | followUp: "What if that item is out of stock?" | hint: "Ask the need → show options → suggest an alternative." | sample: "I'd ask what they need, take them to the right section, show a couple of options, and if it's out of stock, suggest a similar product or take their number."
+
+=====================================================
+10. FUMBLE HELPER (both modes, no AI)
+=====================================================
+While the user answers:
+- Trigger a hint if silence > 4 seconds after they started answering, OR 3+ filler words within 10 seconds.
+- Fillers: um, umm, uh, uhh, hmm, like, basically, actually, "you know", matlab, mtlb, woh, "kya bolte", "haan toh", मतलब, वो.
+- Show a calm hint card (slide up, soft color, no sound) with the question's hint, prefixed "Tip:" / "सुझाव:".
+- Do NOT stop recording or interrupt. Max 2 hints per question. Log each fumble for the report.
+- Settings toggle "Fumble hints ON/OFF".
+
+=====================================================
+11. REPORT AND SCORING
+=====================================================
+Metrics ALWAYS computed in the browser (both modes, no API, no cost):
+- fillerCount, fumbleCount, wordsPerMinute (ideal 110–160), avgAnswerWords, keywordCoverage per question.
+Scores out of 10 (1 decimal, clamp 1–10):
+- Confidence = 10 − min(4, fillerCount × 0.3) − min(3, fumbleCount × 0.75) − (wpm outside 100–170 ? 1.5 : 0)
+- Clarity = 10 − (avgAnswerWords < 25 ? 3 : 0) − (avgAnswerWords > 180 ? 2 : 0) − min(3, fillerCount × 0.2)
+- Answer Quality = average keywordCoverage × 10, minimum 2
+Report screen: 3 score cards, filler words list, fumble moments, and per question: question, user's transcript, a tip, and the sample answer labelled "Better answer".
+Demo mode: tips are template-based in the chosen language (e.g., hinglish: "Aapne 6 baar 'umm' bola — bolne se pehle ek saans lo."). The "AI personalised feedback" card is shown LOCKED with "API key required".
+Full mode: adds AI personalised feedback and better answers rewritten from the user's own answer.
+"Listen to feedback" button speaks the summary.
+Save the last 10 sessions in localStorage (try/catch wrapper) with a small "Past sessions" list.
+
+=====================================================
+12. FULL MODE — SERVER AI ENDPOINTS (server/routes/ai.ts)
+=====================================================
+Use GEMINI_MODEL, temperature 0.4, JSON responses, 8-second timeout, and a safeParseJson helper (direct parse → code block → outermost braces → typed default).
+The model must understand English, Hindi (Devanagari) and Hinglish (Roman script).
+
+POST /api/ai/setup — { step, transcript, lang } → { language?, name?, role?, track?, level?, interests?: string[], reply }. Reply in the chosen language, max 2 sentences.
+POST /api/ai/turn — { lang, role, track, level, history, currentQuestion, answer, followUpsUsed } → { ack, followUp: string | null, nextQuestion: string | null }.
+  System prompt: "You are Saathi, a warm, professional Indian interviewer. Ask interview questions in English. Speak acknowledgements in the user's chosen language. Max 2 short sentences. Refer to what the user actually said. At most one follow-up per question. Match the role and level. Be encouraging, never harsh."
+POST /api/ai/report — { lang, role, transcripts, metrics } → { summary, perQuestion: [{ tip, betterAnswer }] }. Summary and tips in chosen language; better answers in English.
+
+Protection for the public live site (server/middleware/aiGuard.ts):
+- In-memory rate limit per IP: AI_RATE_LIMIT_PER_MINUTE.
+- Global daily counter: AI_DAILY_LIMIT (resets at midnight).
+- When exceeded → HTTP 429 { error: "AI_LIMIT_REACHED" } → frontend toast "AI limit reached for today — continuing in Demo Mode" and uses DemoBrain.
+- In demo mode → HTTP 503 { error: "API_KEY_REQUIRED" }.
+
+=====================================================
+13. UI DESIGN
+=====================================================
+- Mobile-first; must run smoothly on low-end Android Chrome.
+- Colors: deep indigo background #0F1226, saffron accent #FF9933, blue for user #3B82F6, green success #22C55E, white text. Rounded cards, large tap targets.
+- Center: big circular mic orb — pulses when listening, glows saffron when Saathi speaks.
+- CaptionBar above bottom controls (section 6).
+- Header: "Interview Saathi" + mode badge (DEMO grey / AI saffron) + language switcher (EN / हिं / Hinglish) + CC toggle.
+- Settings: fumble hints toggle, locked AI features in demo, "Coming soon: Tamil, Telugu, Bengali, Marathi, Kannada, Gujarati — powered by Sarvam AI".
+- Accessible labels, visible focus. No window.alert; use toasts.
+
+=====================================================
+14. PROJECT FILES
+=====================================================
+Folder structure:
+  server/ (server.ts, config.ts, routes/ai.ts, middleware/aiGuard.ts, utils/safeParseJson.ts)
+  src/ (screens/, components/ CaptionBar, MicOrb, HintCard, ScoreCard, TranscriptPanel, LockedFeature, voice/, brain/, data/questionBank.ts, utils/)
+
+Dockerfile (multi-stage):
+  Stage 1: node:20-alpine, npm ci, npm run build (frontend → dist, server → dist-server).
+  Stage 2: node:20-alpine, copy dist, dist-server, package files, npm ci --omit=dev, ENV NODE_ENV=production, EXPOSE 3000, CMD ["node","dist-server/server.js"].
+
+docker-compose.yml (must start with NO .env file):
+  services:
+    app:
+      build: .
+      ports:
+        - "3000:3000"
+      environment:
+        - PORT=3000
+        - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+        - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+        - FORCE_DEMO_MODE=${FORCE_DEMO_MODE:-false}
+        - AI_RATE_LIMIT_PER_MINUTE=${AI_RATE_LIMIT_PER_MINUTE:-20}
+        - AI_DAILY_LIMIT=${AI_DAILY_LIMIT:-500}
+        - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      restart: unless-stopped
+
+.env.example:
+  # All variables are OPTIONAL. Without GEMINI_API_KEY the app runs in Demo Mode.
+  GEMINI_API_KEY=your_gemini_api_key_here
+  GEMINI_MODEL=gemini-2.5-flash
+  # Set true to disable AI even if a key exists
+  FORCE_DEMO_MODE=false
+  # Protects your key on a public live site
+  AI_RATE_LIMIT_PER_MINUTE=20
+  AI_DAILY_LIMIT=500
+  # Coming soon: regional Indian languages via Sarvam AI
+  SARVAM_API_KEY=your_sarvam_api_key_here
+  PORT=3000
+
+.gitignore: node_modules, dist, dist-server, .env, .DS_Store
+.dockerignore: node_modules, dist, dist-server, .env, .git
+package.json scripts: "dev", "build", "start".
+
+Reliability: Express error middleware; process handlers for uncaughtException and unhandledRejection; GET /api/health → { ok: true, mode }. The server must never crash because a key is missing or an AI call fails.
+
+=====================================================
+15. README.md
+=====================================================
+# Interview Saathi 🎙️
+Voice-first AI interview coach for Bharat. Practise interviews by speaking in English, Hindi or Hinglish — live captions, live hints when you fumble, feedback in your own language.
+Theme: Education — skilling and employability.
+
+## Quick start (no API key needed)
+git clone <repo-url>
+cd interview-saathi
+docker compose up --build
+Open http://localhost:3000 in Google Chrome and allow microphone access.
+Runs in Demo Mode: browser voice + context-aware question bank + rule-based scoring. AI-only features show "API key required".
+
+## Enable full AI mode (optional)
+cp .env.example .env
+Add GEMINI_API_KEY, then docker compose up --build.
+
+## Demo Mode vs Full AI Mode
+(table: speech-to-text, text-to-speech, conversation brain, follow-ups, scoring, feedback — demo vs full)
+
+## How the modes are separated
+- Server reads GEMINI_API_KEY at startup → GET /api/config tells the frontend which brain to use.
+- The key never reaches the browser; only /api/ai/* server routes use it.
+- Any AI failure or limit falls back to Demo Mode automatically.
+
+## Live site
+The public live site runs the same code with GEMINI_API_KEY set in the hosting platform's environment settings, protected by rate limits.
+
+## Environment variables
+(table of every variable, all optional, with defaults)
+
+## Browser support
+Chrome or Edge recommended. Speech recognition needs internet. Firefox: use "Type instead".
+
+## Privacy
+No audio is stored on the server. Results stay in your browser.
+
+## Roadmap
+Indian languages via Sarvam AI, real-time voice-to-voice interviews, resume-based questions, college placement dashboard.
+
+## Local development
+npm install && npm run dev
+
+=====================================================
+16. QUALITY REQUIREMENTS
+=====================================================
+- On a clean machine with NO .env: `docker compose up --build` → http://localhost:3000 shows the welcome screen and the full demo flow works.
+- Demo flow test: greeting → language → name → role → confirm → 5 relevance-picked questions with follow-ups that reference the user's words → live captions for Saathi and You → fumble hints → report with locked AI card.
+- TypeScript build passes with zero errors.
+- Clean, commented, well-organized code.
